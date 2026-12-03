@@ -2,7 +2,6 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { profile } from "../../data/profile";
 import { useLanguage } from "../../i18n/LanguageContext";
 import { ChatIcon, CloseIcon, MinimizeIcon, SendIcon } from "../ui/icons";
-import { WinDots } from "../ui/WinBar";
 import "./ChatWidget.css";
 
 type ChatMessage = {
@@ -52,6 +51,8 @@ export function ChatWidget() {
 
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const launcherRef = useRef<HTMLButtonElement>(null);
+  const conversation = useRef(0);
 
   // Se o idioma mudar e a conversa ainda estiver só na saudação inicial,
   // atualiza a saudação pro novo idioma (sem apagar uma conversa em andamento).
@@ -67,25 +68,16 @@ export function ChatWidget() {
   }, [open]);
 
   useEffect(() => {
-    listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" });
-  }, [messages, isTyping]);
-
-  useEffect(() => {
-    if (!open) return;
-
-    function handleKey(event: KeyboardEvent) {
-      if (event.key === "Escape") handleMinimize();
-    }
-
-    window.addEventListener("keydown", handleKey);
-    return () => window.removeEventListener("keydown", handleKey);
-  }, [open]);
+    const list = listRef.current;
+    if (list) list.scrollTop = list.scrollHeight;
+  }, [open, messages, isTyping]);
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
     const trimmed = input.trim();
     if (!trimmed || isTyping) return;
 
+    const requestConversation = conversation.current;
     const userMessage: ChatMessage = { id: nextId(), role: "user", text: trimmed };
     setMessages((prev) => [...prev, userMessage]);
     setInput("");
@@ -99,6 +91,7 @@ export function ChatWidget() {
       replyText = fallbackReplies[Math.floor(Math.random() * fallbackReplies.length)];
     }
 
+    if (requestConversation !== conversation.current) return;
     setMessages((prev) => [...prev, { id: nextId(), role: "assistant", text: replyText }]);
     setIsTyping(false);
   }
@@ -106,30 +99,30 @@ export function ChatWidget() {
   // "-" só minimiza: fecha o painel, mas mantém a conversa como estava.
   function handleMinimize() {
     setOpen(false);
+    launcherRef.current?.focus({ preventScroll: true });
   }
 
   // "X" limpa a conversa inteira (volta pra saudação inicial) e fecha o painel.
   function handleClear() {
+    conversation.current += 1;
     setMessages([greeting]);
     setInput("");
     setIsTyping(false);
-    setOpen(false);
+    handleMinimize();
   }
 
   return (
-    <div className="chat-widget">
+    <div className="chat-widget" onKeyDown={(event) => {
+      if (open && event.key === "Escape") handleMinimize();
+    }}>
       {open && (
-        <div className="chat-panel card" role="dialog" aria-label={t.chat.dialogLabel(AI_NAME)}>
-          <div className="win-bar chat-panel-bar">
+        <div id="leticia-panel" className="chat-panel" role="dialog" aria-label={t.chat.dialogLabel(AI_NAME)}>
+          <div className="chat-panel-bar">
             <span className="chat-panel-bar-left">
-              <WinDots />
-              {t.chat.panelLabel}
+              <strong>{AI_NAME}</strong>
+              <span className="chat-status">{t.chat.status}</span>
             </span>
             <span className="chat-panel-bar-right">
-              <span className="chat-status">
-                <span className="chat-status-dot" aria-hidden="true" />
-                {t.chat.status}
-              </span>
               <button
                 type="button"
                 className="chat-minimize"
@@ -137,7 +130,7 @@ export function ChatWidget() {
                 aria-label={t.chat.minimizeLabel}
                 title={t.chat.minimizeLabel}
               >
-                <MinimizeIcon />
+                <MinimizeIcon aria-hidden="true" />
               </button>
               <button
                 type="button"
@@ -146,34 +139,27 @@ export function ChatWidget() {
                 aria-label={t.chat.clearLabel}
                 title={t.chat.clearLabel}
               >
-                <CloseIcon />
+                <CloseIcon aria-hidden="true" />
               </button>
             </span>
           </div>
 
-          <div className="chat-messages" ref={listRef} aria-live="polite">
+          <div className="chat-messages" ref={listRef} role="log">
             {messages.map((message) => (
               <div key={message.id} className={`chat-bubble chat-bubble-${message.role}`}>
-                <span className="chat-bubble-prefix">
-                  {message.role === "user" ? "$" : ">"}
-                </span>
+                <span className="chat-speaker">{message.role === "user" ? t.chat.you : AI_NAME}</span>
                 {message.text}
               </div>
             ))}
             {isTyping && (
               <div className="chat-bubble chat-bubble-assistant">
-                <span className="chat-bubble-prefix">&gt;</span>
-                <span className="chat-typing-dots" aria-label={t.chat.typingLabel}>
-                  <span />
-                  <span />
-                  <span />
-                </span>
+                <span className="chat-speaker">{AI_NAME}</span>
+                {t.chat.typingLabel}
               </div>
             )}
           </div>
 
           <form className="chat-input-row" onSubmit={handleSubmit}>
-            <span className="chat-input-prefix">$</span>
             <input
               ref={inputRef}
               type="text"
@@ -182,7 +168,6 @@ export function ChatWidget() {
               placeholder={t.chat.placeholder}
               className="chat-input"
               aria-label={t.chat.messageLabel}
-              disabled={isTyping}
             />
             <button
               type="submit"
@@ -190,7 +175,7 @@ export function ChatWidget() {
               aria-label={t.chat.sendLabel}
               disabled={!input.trim() || isTyping}
             >
-              <SendIcon />
+              <SendIcon aria-hidden="true" />
             </button>
           </form>
         </div>
@@ -199,12 +184,14 @@ export function ChatWidget() {
       <button
         type="button"
         className="chat-fab"
+        ref={launcherRef}
         onClick={() => (open ? handleMinimize() : setOpen(true))}
         aria-expanded={open}
+        aria-controls={open ? "leticia-panel" : undefined}
         aria-label={open ? t.chat.minimizeLabel : t.chat.openLabel(AI_NAME)}
       >
-        {open ? <MinimizeIcon /> : <ChatIcon />}
-        {!open && <span className="chat-fab-status" aria-hidden="true" />}
+        {open ? <MinimizeIcon aria-hidden="true" /> : <ChatIcon aria-hidden="true" />}
+        <span>{AI_NAME}</span>
       </button>
     </div>
   );

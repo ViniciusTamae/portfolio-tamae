@@ -136,7 +136,7 @@ WhatsApp: ${profile.whatsapp}
 Localização: ${profile.location}. Não divulgue endereço físico — se perguntarem onde ${firstName} mora ou como encontrá-lo pessoalmente, diga que o contato deve ser feito por e-mail, WhatsApp ou LinkedIn.
 
 ## Situação profissional atual
-${firstName} está em busca de novas oportunidades no momento. Se perguntarem onde ele trabalha atualmente ou se está empregado, responda que ele está em busca de novas oportunidades (não diga que ele está desempregado nem invente um cargo atual — use exatamente essa formulação).`;
+${firstName} trabalha na Vinna AI como ${t.experience.items["vinna-ai"].title} (${t.experience.items["vinna-ai"].period}).`;
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {

@@ -1,14 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 
-// Observa quando um elemento entra na viewport (pra revelar ao rolar a
-// página). Dispara uma vez só — depois de visível, fica visível.
+// Sinaliza a primeira entrada na janela para os efeitos decorativos.
 export function useInView<T extends HTMLElement>(options?: IntersectionObserverInit) {
   const ref = useRef<T>(null);
   const [inView, setInView] = useState(false);
 
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
+    if (!el || typeof IntersectionObserver === "undefined") return;
 
     const observer = new IntersectionObserver(
       ([entry]) => {

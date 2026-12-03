@@ -1,11 +1,9 @@
 import { profile } from "../../data/profile";
 import { useInView } from "../../hooks/useInView";
 import { useLanguage } from "../../i18n/LanguageContext";
-import { RevealItem } from "../ui/RevealItem";
 import "./Experience.css";
 
-// Hash curta e determinística (não é um hash de commit real — é só o
-// vocabulário visual do "git log" aplicado à trajetória cronológica).
+// Identificador visual estável para as entradas sem hash explícito.
 function shortHash(id: string) {
   let hash = 0;
   for (let i = 0; i < id.length; i++) {
@@ -15,47 +13,39 @@ function shortHash(id: string) {
   return Math.abs(hash).toString(16).slice(0, 7).padStart(7, "0");
 }
 
-const orderedTimeline = [...profile.timeline].sort((a, b) => a.start - b.start);
+const orderedTimeline = [...profile.timeline].sort((a, b) => b.start - a.start);
 
 export function Experience() {
   const { t } = useLanguage();
-  const [ref, inView] = useInView<HTMLElement>();
+  const [ref, inView] = useInView<HTMLOListElement>();
 
   return (
-    <section
-      id="experiencia"
-      ref={ref}
-      className={`section reveal${inView ? " reveal-visible" : ""}`}
-    >
-      <p className="section-eyebrow">{t.experience.eyebrow}</p>
+    <section id="experiencia" className="section" tabIndex={-1}>
       <h2 className="section-title">{t.experience.title}</h2>
-
-      <ol className="timeline">
-        {orderedTimeline.map((item, index) => {
+      <ul className="timeline-legend" role="list" aria-label={t.experience.legendLabel}>
+        <li data-type="experiencia"><span className="timeline-kind-mark" aria-hidden="true" />{t.experience.badgeExperiencia}</li>
+        <li data-type="formacao"><span className="timeline-kind-mark" aria-hidden="true" />{t.experience.badgeFormacao}</li>
+      </ul>
+      <ol className="timeline" ref={ref} data-in-view={inView} role="list">
+        {orderedTimeline.map((item) => {
           const copy = t.experience.items[item.id as keyof typeof t.experience.items];
 
           return (
-            <RevealItem key={item.id} delay={(index % 4) * 80}>
-              <li className="timeline-item">
-                <div className="timeline-rail">
-                  <div className="timeline-marker" data-type={item.type} />
-                </div>
-                <span className="timeline-hash">{shortHash(item.id)}</span>
+            <li key={item.id} className="timeline-item" data-type={item.type}>
+              <div className="timeline-meta">
                 <span className="timeline-period">{copy.period}</span>
-                <div className="timeline-content">
-                  <h3>{copy.title}</h3>
-                  <p className="timeline-place">{item.place}</p>
-                  <span
-                    className={`timeline-badge timeline-badge-${item.type} timeline-badge-mid`}
-                  >
-                    {item.type === "experiencia"
-                      ? t.experience.badgeExperiencia
-                      : t.experience.badgeFormacao}
-                  </span>
-                  <p className="timeline-description">{copy.description}</p>
-                </div>
-              </li>
-            </RevealItem>
+                <code className="timeline-hash">{item.hash ?? shortHash(item.id)}</code>
+              </div>
+              <div className="timeline-content">
+                <p className="timeline-badge">
+                  <span className="timeline-kind-mark" aria-hidden="true" />
+                  {item.type === "experiencia" ? t.experience.badgeExperiencia : t.experience.badgeFormacao}
+                </p>
+                <h3>{copy.title}</h3>
+                <p className="timeline-place">{item.place}</p>
+                <p className="timeline-description">{copy.description}</p>
+              </div>
+            </li>
           );
         })}
       </ol>

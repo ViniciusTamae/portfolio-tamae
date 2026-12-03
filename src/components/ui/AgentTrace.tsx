@@ -1,106 +1,45 @@
-import { useEffect, useState } from "react";
-import { WinBar } from "./WinBar";
+import { useState, type CSSProperties } from "react";
+import { useLanguage } from "../../i18n/LanguageContext";
 import "./AgentTrace.css";
 
-type Line = {
-  text: string;
-  tone: "prompt" | "call" | "ok" | "info";
-};
-
-// Trace simulada, mas fiel ao que o agente realmente faz em produção:
-// tool calling via LangChain para atendimento no WhatsApp e a otimização
-// real do Projeto Maria (3min -> 1min30s).
-const LINES: Line[] = [
-  { text: '$ agent.run("atendimento-whatsapp")', tone: "prompt" },
-  { text: "> tool_call: whatsapp.receive_message()", tone: "call" },
-  { text: '> tool_call: crm.lookup_cliente("dpsp")', tone: "call" },
-  { text: "< 200 OK · resposta contextualizada · 118ms", tone: "ok" },
-  { text: '$ agent.trace.optimize("projeto-maria")', tone: "prompt" },
-  { text: "< latência 3min00s → 1min30s (-50%)", tone: "ok" },
-  { text: "$ status", tone: "prompt" },
-  { text: "< online · pronto para novos agentes", tone: "info" },
-];
-
-const TYPE_MS = 18;
-const LINE_PAUSE_MS = 260;
-const RESTART_PAUSE_MS = 2600;
-
-function usePrefersReducedMotion() {
-  const [reduced, setReduced] = useState(false);
-
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setReduced(mq.matches);
-    const handler = () => setReduced(mq.matches);
-    mq.addEventListener("change", handler);
-    return () => mq.removeEventListener("change", handler);
-  }, []);
-
-  return reduced;
-}
-
-type TypeState = { lineIndex: number; charIndex: number };
-
 export function AgentTrace() {
-  const reducedMotion = usePrefersReducedMotion();
-  const [state, setState] = useState<TypeState>({ lineIndex: 0, charIndex: 0 });
+  const { t } = useLanguage();
+  const [highlighting, setHighlighting] = useState(false);
+  const { label, example, replay, response, latency, status } = t.projects.trace;
 
-  useEffect(() => {
-    if (reducedMotion) return;
-
-    const finished = state.lineIndex >= LINES.length;
-
-    if (finished) {
-      const id = setTimeout(() => {
-        setState({ lineIndex: 0, charIndex: 0 });
-      }, RESTART_PAUSE_MS);
-      return () => clearTimeout(id);
-    }
-
-    const currentLength = LINES[state.lineIndex].text.length;
-    const lineDone = state.charIndex >= currentLength;
-
-    if (lineDone) {
-      const id = setTimeout(() => {
-        setState({ lineIndex: state.lineIndex + 1, charIndex: 0 });
-      }, LINE_PAUSE_MS);
-      return () => clearTimeout(id);
-    }
-
-    const id = setTimeout(() => {
-      setState((prev) => ({ ...prev, charIndex: prev.charIndex + 1 }));
-    }, TYPE_MS);
-    return () => clearTimeout(id);
-  }, [state, reducedMotion]);
-
-  const completedLines = reducedMotion
-    ? LINES
-    : LINES.slice(0, Math.min(state.lineIndex, LINES.length));
-
-  const activeLine =
-    !reducedMotion && state.lineIndex < LINES.length
-      ? { ...LINES[state.lineIndex], text: LINES[state.lineIndex].text.slice(0, state.charIndex) }
-      : null;
-
-  const showIdleCursor = reducedMotion || state.lineIndex >= LINES.length;
+  const lines = [
+    '$ agent.run("atendimento-whatsapp")',
+    "> tool_call: whatsapp.receive_message()",
+    '> tool_call: crm.lookup_cliente("dpsp")',
+    "< 200 OK · " + response + " · 118ms",
+    '$ agent.trace.optimize("projeto-maria")',
+    "< " + latency + " 3min00s → 1min30s (-50%)",
+    "$ status",
+    "< " + status,
+  ];
 
   return (
-    <div className="agent-trace card">
-      <WinBar>agent.trace</WinBar>
-      <pre className="agent-trace-body" aria-live="polite">
-        {completedLines.map((line, index) => (
-          <span key={index} className={`trace-line trace-${line.tone}`}>
-            {line.text}
-          </span>
-        ))}
-        {activeLine && (
-          <span className={`trace-line trace-${activeLine.tone}`}>
-            {activeLine.text}
-            <span className="trace-cursor" />
-          </span>
-        )}
-        {showIdleCursor && <span className="trace-cursor trace-cursor-idle" />}
+    <details className="agent-trace" onToggle={(event) => {
+      if (!event.currentTarget.open) setHighlighting(false);
+    }}>
+      <summary>{label} <code>agent.trace</code></summary>
+      <p>{example}</p>
+      <pre className="agent-trace-body" data-highlight={highlighting}>
+        <code>
+          {lines.map((line, index) => (
+            <span
+              key={line}
+              style={{ "--trace-delay": index * 55 + "ms" } as CSSProperties}
+              onAnimationEnd={index === lines.length - 1 ? () => setHighlighting(false) : undefined}
+            >
+              {line}{"\n"}
+            </span>
+          ))}
+        </code>
       </pre>
-    </div>
+      <button className="btn btn-secondary trace-replay" type="button" onClick={() => setHighlighting(true)}>
+        {replay}
+      </button>
+    </details>
   );
 }

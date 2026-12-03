@@ -1,12 +1,15 @@
-// Stack por projeto (nomes de tecnologia não mudam por idioma). Nome e
-// descrição de cada projeto vivem em src/i18n/translations.ts, casados pelo
-// campo `id`.
+// Stack por projeto. Nome, descrição e rótulos traduzíveis das tags vivem
+// em src/i18n/translations.ts.
 export type FeaturedProject = {
   id: string;
   stack: string[];
 };
 
 export const featuredProjects: FeaturedProject[] = [
+  {
+    id: "legacy-flow-testing",
+    stack: ["Claude Code", "MCP", "E2E Testing", "PHP"],
+  },
   {
     id: "whatsapp-ai",
     stack: ["LangChain", "Node.js", "TypeScript", "NLP", "Tool Calling"],
@@ -22,14 +25,12 @@ export const featuredProjects: FeaturedProject[] = [
       "TypeORM",
       "PostgreSQL",
       "Typesense",
+      "Prompt Caching",
+      "RAG",
     ],
   },
   {
     id: "evals",
     stack: ["TypeScript", "Node.js", "PostgreSQL", "YAML", "Zod"],
-  },
-  {
-    id: "vtex",
-    stack: ["VTEX", "NestJS", "Docker", "New Relic"],
   },
 ];

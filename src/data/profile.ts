@@ -2,14 +2,18 @@
 // de cada cargo/formação, período, descrição) vive em src/i18n/translations.ts,
 // casado com estes registros pelo campo `id`.
 export const profile = {
-  name: "Vinicius Tamae Chicalé",
+  name: "Vinicius Tamae",
   location: "Brasil · Remoto",
   email: "tamaevinicius@gmail.com",
   github: "https://github.com/ViniciusTamae",
   githubUser: "ViniciusTamae",
-  linkedin: "https://www.linkedin.com/in/vinicius-tamae-97a50223b/",
+  linkedin: "https://www.linkedin.com/in/vinicius-tamae-97a50223b",
   whatsapp: "https://wa.me/5514997085466",
-  resumeFile: "/curriculo-vinicius-tamae.pdf",
+  // Currículo por idioma: o PT mantém o URL legado; downloadName é o nome do arquivo salvo.
+  resumeFiles: {
+    pt: { path: "/curriculo-vinicius-tamae.pdf", downloadName: "Vinicius_Tamae_CV.pdf" },
+    en: { path: "/curriculo-vinicius-tamae-en.pdf", downloadName: "Vinicius_Tamae_CV_EN.pdf" },
+  },
   // Agrupado por área — o rótulo de cada grupo (traduzível) vive em
   // translations.ts, casado pelo campo `id`, no mesmo padrão da timeline.
   // Ordem deliberada: o que mais diferencia (IA/LLM) aparece logo depois
@@ -31,6 +35,9 @@ export const profile = {
         "Slot Filling",
         "Agent Evals",
         "Vector Search (Typesense)",
+        "Claude Code",
+        "MCP",
+        "Multi-agent systems",
       ],
     },
     { id: "backend", items: ["NestJS", "Node.js", "Express"] },
@@ -50,9 +57,24 @@ export const profile = {
         "New Relic",
       ],
     },
+    { id: "other", items: ["PHP", "E2E testing"] },
     { id: "methodology", items: ["Scrum", "Clean Code", "SOLID", "Behavioral Regression Testing"] },
   ],
   timeline: [
+    {
+      id: "vinna-ai",
+      place: "Vinna AI",
+      start: 2026 + 10 / 12,
+      type: "experiencia" as const,
+      hash: "a1f9c02",
+    },
+    {
+      id: "funcional",
+      place: "Funcional Health Tech",
+      start: 2026 + 8 / 12,
+      type: "experiencia" as const,
+      hash: "c7e4d18",
+    },
     {
       id: "pedbot-pleno",
       place: "Pedbot",
@@ -74,7 +96,7 @@ export const profile = {
     {
       id: "pedbot-estagio",
       place: "Pedbot",
-      start: 2023.9,
+      start: 2023.75,
       type: "experiencia" as const,
     },
     {
@@ -84,21 +106,15 @@ export const profile = {
       type: "formacao" as const,
     },
     {
-      id: "unimar",
-      place: "UNIMAR",
-      start: 2023,
-      type: "formacao" as const,
-    },
-    {
       id: "hospital",
       place: "Hospital Espírita de Marília",
-      start: 2022,
+      start: 2023,
       type: "experiencia" as const,
     },
     {
-      id: "micropro",
-      place: "MicroPro",
-      start: 2020,
+      id: "unimar",
+      place: "UNIMAR",
+      start: 2023,
       type: "formacao" as const,
     },
   ],

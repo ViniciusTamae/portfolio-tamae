@@ -29,6 +29,9 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.lang = lang === "pt" ? "pt-BR" : "en";
+    document
+      .querySelector('meta[name="description"]')
+      ?.setAttribute("content", translations[lang].metaDescription);
   }, [lang]);
 
   function setLang(next: Lang) {

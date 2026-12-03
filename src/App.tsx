@@ -9,18 +9,21 @@ import { Hackathon } from "./components/sections/Hackathon";
 import { Projects } from "./components/sections/Projects";
 import { Contact } from "./components/sections/Contact";
 import { ChatWidget } from "./components/chat/ChatWidget";
+import { useScrollReveal } from "./hooks/useScrollReveal";
 
 function App() {
+  useScrollReveal();
+
   return (
     <>
       <Header />
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <Hero />
         <About />
-        <Skills />
-        <Experience />
-        <Hackathon />
         <Projects />
+        <Experience />
+        <Skills />
+        <Hackathon />
         <Contact />
       </main>
       <Footer />

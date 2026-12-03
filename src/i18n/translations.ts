@@ -2,7 +2,15 @@ export type Lang = "pt" | "en";
 
 export const translations = {
   pt: {
+    metaDescription:
+      "AI Engineer — sistemas multiagentes e LLMs em produção. Python · TypeScript · LangGraph · RAG · MCP",
     nav: {
+      main: "Navegação principal",
+      menu: "Menu",
+      openMenu: "Abrir menu",
+      closeMenu: "Fechar menu",
+      skip: "Ir para o conteúdo",
+      darkTheme: "Tema escuro",
       sobre: "Sobre",
       skills: "Skills",
       experiencia: "Experiência",
@@ -11,54 +19,68 @@ export const translations = {
       contato: "Contato",
     },
     hero: {
-      prompt: "$ whoami",
-      role: "Desenvolvedor Full Stack Pleno",
-      tagline: "TypeScript · LangChain · Agentes de IA · LLM em Produção",
+      role: "AI Engineer",
+      currentCompany: "na Vinna AI",
+      tagline: "Python · TypeScript · LangGraph · RAG · MCP",
       summary:
-        "Desenvolvedor Full Stack Pleno com foco em TypeScript, Node.js e NestJS, atuando também com automação inteligente e integração de IA em produtos de escala.",
-      ctaProjects: "./ver-projetos.sh",
-      ctaContact: "$ contato",
-      ctaResume: "↓ curriculo.pdf",
+        "AI Engineer focado em sistemas multiagentes e LLMs em produção — do protótipo ao custo otimizado, com qualidade medida por evals.",
+      ctaProjects: "Ver cases",
+      ctaContact: "Contato",
+      ctaResume: "Currículo",
     },
     about: {
-      eyebrow: "cat sobre.md",
       title: "Quem sou eu",
-      panelLabel: "sobre.md",
       paragraphs: [
-        "Sou Desenvolvedor Full Stack Pleno, especializado em Engenharia de IA — construção de agentes e sistemas conversacionais com LLMs em produção. Atuei por cerca de 3 anos na Pedbot, onde cresci de Estagiário a Pleno, evoluindo do desenvolvimento full stack tradicional até me tornar responsável pela arquitetura de agentes de IA da empresa, atendendo múltiplos clientes em escala via WhatsApp. Atualmente estou em busca de novas oportunidades.",
+        "Sou AI Engineer, especializado em agentes de IA e sistemas conversacionais com LLMs em produção. Em cerca de 3 anos no grupo Funcional, cresci de estagiário a pleno na Pedbot, onde levei os chatbots de WhatsApp de function calling para agentes com LangChain/LangGraph. Depois, já na Funcional, apliquei agentes (Claude Code + MCP) a um produto legado. Hoje desenvolvo soluções de IA em Python.",
         "Minha trajetória passou por migrar sistemas de atendimento de function calling simples para agentes orquestrados com LangChain e LangGraph, incluindo pipelines de extração de dados, validação e resolução de ambiguidade antes da execução de ações automatizadas. Construí também um framework próprio de testes de regressão comportamental para validar esses agentes em produção — sem depender de LLM-as-judge, com validação direta no estado do banco de dados.",
         "No MarIA, chatbot de vendas via WhatsApp, migrei a comunicação entre sistemas de HTTP síncrono para mensageria assíncrona com RabbitMQ, sem impactar a experiência do usuário. Garanti consistência de estado em conversas concorrentes do mesmo usuário com locks distribuídos no Redis e coalescing de mensagens rápidas, evitando race conditions. Construí APIs RESTful e GraphQL com NestJS, além de integrações VTEX para e-commerce, ambientes com Docker/Docker Compose e monitoramento com New Relic.",
-        "Também tenho atuado com IA aplicada a QA, criando automações de testes de fluxos conversacionais com Claude Skills, simulando atendimento real de ponta a ponta.",
+        "Também aplico IA a QA: na Funcional, criei com Claude Code uma skill que mapeou as telas de um produto legado e gerou testes e2e declarativos, e antes disso automatizei testes de fluxos conversacionais com Claude Skills, simulando atendimento real de ponta a ponta.",
         "Tecnicamente, tenho base sólida em TypeScript, JavaScript, Python, SQL, Node.js e NestJS, com experiência prática em RAG, prompt engineering, avaliação comparativa entre LLMs (OpenAI e Anthropic/Claude) e infraestrutura de sistemas assíncronos em escala. Sou graduado em Análise e Desenvolvimento de Sistemas pela UNIMAR (2025) e atualmente curso o MBA em AI Engineering & Multi-Agents pela FIAP.",
         "Acredito que meu principal diferencial é a combinação entre progressão técnica real — uma POC que construí virou contrato de cliente pagante — e rigor de qualidade: prefiro validar agentes de IA direto no estado do sistema a confiar em outra LLM julgando a própria LLM.",
       ],
     },
     skills: {
-      eyebrow: "ls stack/",
       title: "Stack e ferramentas",
       categories: {
-        languages: "linguagens/",
-        ai: "ia & llm/",
-        backend: "backend & frameworks/",
-        apis: "apis/",
-        data: "banco de dados & orm/",
-        testing: "testes/",
-        quality: "lint & qualidade/",
-        infra: "infra & devops/",
-        methodology: "metodologias/",
+        languages: "Linguagens",
+        ai: "IA e LLMs",
+        backend: "Backend e frameworks",
+        apis: "APIs",
+        data: "Banco de dados e ORM",
+        testing: "Testes",
+        quality: "Lint e qualidade",
+        infra: "Infra e DevOps",
+        other: "Outras ferramentas",
+        methodology: "Metodologias",
+      },
+      itemLabels: {
+        "Multi-agent systems": "Sistemas multiagentes",
+        "E2E testing": "Testes e2e",
       },
     },
     experience: {
-      eyebrow: "git log --oneline --graph",
       title: "Experiência & Formação",
-      badgeExperiencia: "experiência",
-      badgeFormacao: "formação",
+      legendLabel: "Tipos de registro",
+      badgeExperiencia: "Experiência profissional",
+      badgeFormacao: "Formação acadêmica",
       items: {
+        "vinna-ai": {
+          title: "AI Engineer Pleno",
+          period: "nov/2026 – atual",
+          description:
+            "Desenvolvo e evoluo as soluções de IA da empresa em Python, incluindo um assistente virtual em produção e um orquestrador de múltiplas IAs.",
+        },
+        funcional: {
+          title: "Desenvolvedor Full Stack Pleno",
+          period: "set/2026 – nov/2026",
+          description:
+            "Realocado da Pedbot após a incorporação pela Funcional. Criei com Claude Code uma skill de teste de fluxo geral que mapeou 321 telas de um produto com mais de 20 anos, deu origem a 116 testes e2e declarativos e comparou versões de PHP, servindo de base para o refinamento dos tickets de migração. Também criei skills encadeadas que formam um fluxo agêntico de incidente → gestão de mudanças, com Jira via MCP e aprovação humana em cada etapa.",
+        },
         "pedbot-pleno": {
           title: "Desenvolvedor Full Stack Pleno",
           period: "fev/2026 – set/2026",
           description:
-            "Conduziu testes comparativos entre modelos da OpenAI e da Anthropic (Claude) e implementou RAG nos agentes de atendimento. A POC de agente construída para a DPSP evoluiu para contrato ativo, com redução de 50% no tempo de resposta dos agentes.",
+            "Conduziu testes comparativos entre modelos da OpenAI e da Anthropic (Claude) e implementou RAG nos agentes de atendimento. A POC de agente construída para a DPSP evoluiu para contrato ativo, com redução de 50% no tempo de resposta dos agentes. Reduzi ~75% do custo por atendimento (R$0,68 → R$0,17) com prompt caching, reordenação de prompt e RAG.",
         },
         "pedbot-jr2": {
           title: "Desenvolvedor Júnior II",
@@ -74,7 +96,7 @@ export const translations = {
         },
         "pedbot-estagio": {
           title: "Estagiário de Desenvolvimento",
-          period: "nov/2023 – jun/2024",
+          period: "out/2023 – jun/2024",
           description:
             "Base em React, TypeScript e JavaScript no desenvolvimento full stack, com os primeiros estudos em IA aplicada a produtos.",
         },
@@ -91,20 +113,13 @@ export const translations = {
         },
         hospital: {
           title: "Suporte Técnico",
-          period: "2022 – 2023",
+          period: "jan/2023 – jan/2024",
           description:
             "Queries SQL para extração e análise de dados e desenvolvimento de site institucional para consulta de exames e corpo médico.",
-        },
-        micropro: {
-          title: "Análise de Suporte Técnico",
-          period: "2020 – 2023",
-          description: "Atuação em suporte técnico e análise de sistemas.",
         },
       },
     },
     hackathon: {
-      eyebrow: "ls hackathon/",
-      panelLabel: "hackathon.md",
       edition: "2ª edição",
       role: "Avaliador",
       description: [
@@ -118,20 +133,48 @@ export const translations = {
       },
     },
     projects: {
-      eyebrow: "ls projetos/",
-      title: "Destaques & repositórios",
-      featuredLabel: "cases em produção",
-      reposLabelPrefix: "curl api.github.com/users/",
-      reposLabelSuffix: "/repos",
-      loading: "Carregando repositórios…",
-      errorText:
-        "Não foi possível carregar os repositórios agora. Veja direto no",
-      errorLink: "GitHub",
-      noRepos: "Nenhum repositório público encontrado.",
-      noDescription: "Sem descrição.",
-      noPreview: "sem preview",
-      screenshotAlt: "Captura de tela",
+      title: "Cases em produção",
+      otherCases: "Mais cases",
+      githubLink: "Mais código no GitHub",
+      flow: {
+        title: "Fluxo de testes na Funcional",
+        screens: "telas mapeadas",
+        tests: "testes e2e declarativos",
+        comparison: "Comparação entre versões",
+      },
+      cost: {
+        title: "Custo por atendimento",
+        before: "Antes",
+        after: "Depois",
+        beforeValue: "R$ 0,68",
+        afterValue: "R$ 0,17",
+      },
+      diagrams: {
+        "whatsapp-ai": {
+          title: "Fluxo do atendimento",
+          steps: ["Mensagem no WhatsApp", "Agente LangChain", "Resposta no WhatsApp"],
+          tools: "uso de ferramentas (tool calling)",
+        },
+        evals: {
+          title: "Como cada cenário é validado",
+          steps: ["Cenário de conversa", "Execução ponta a ponta", "Validação no estado do banco"],
+        },
+      },
+      trace: {
+        label: "Ver rastreamento técnico",
+        example: "Exemplo ilustrativo do fluxo do agente",
+        replay: "Destacar sequência",
+        response: "resposta contextualizada",
+        latency: "latência",
+        status: "online · pronto para novos agentes",
+      },
+      stackLabels: { "E2E Testing": "Testes e2e" },
       featured: {
+        "legacy-flow-testing": {
+          name: "Skill de Teste de Fluxo — Produto Legado",
+          description:
+            "Skill criada com Claude Code na Funcional que percorreu e mapeou 321 telas de um produto com mais de 20 anos, gerou 116 testes e2e declarativos e comparou o comportamento entre versões de PHP. O estudo virou a base para o refinamento dos tickets de migração do time.",
+        },
         "whatsapp-ai": {
           name: "Atendimento IA via WhatsApp",
           description:
@@ -140,36 +183,29 @@ export const translations = {
         "projeto-maria": {
           name: "MarIA — Chatbot de Vendas via WhatsApp",
           description:
-            "POC que substituiu um sistema legado (PHP/Laravel) por um chatbot de vendas com extração inteligente via LLM. Migrei a comunicação de HTTP síncrono para mensageria assíncrona (RabbitMQ), com locks distribuídos no Redis e coalescing de mensagens para evitar race conditions em conversas concorrentes, e extração de slots via LangGraph com validação e resolução de ambiguidade antes de agir.",
+            "POC que substituiu um sistema legado (PHP/Laravel) por um chatbot de vendas com extração inteligente via LLM. Migrei a comunicação de HTTP síncrono para mensageria assíncrona (RabbitMQ), com locks distribuídos no Redis e coalescing de mensagens para evitar race conditions em conversas concorrentes, e extração de slots via LangGraph com validação e resolução de ambiguidade antes de agir. Depois, reduzi ~75% do custo por atendimento (R$0,68 → R$0,17) com prompt caching por caller, reordenação de prompt e RAG, elevando o cache hit de 82% para 93%.",
         },
         evals: {
           name: "MarIA Evals — Testes de Regressão Comportamental",
           description:
             "Framework próprio para garantir que mudanças no MarIA não quebrem comportamentos já validados, testando cenários de conversa reais de ponta a ponta e validando direto no estado do banco de dados — sem depender de LLM-as-judge.",
         },
-        vtex: {
-          name: "Integrações VTEX para E-commerce",
-          description:
-            "Customizações avançadas e otimizações de performance em integrações de e-commerce na plataforma VTEX, com foco em escalabilidade e observabilidade.",
-        },
       },
     },
     contact: {
-      eyebrow: "./contato.sh",
       title: "Vamos conversar?",
-      panelLabel: "contato.sh",
-      text: "Estou aberto a novas oportunidades, projetos freelance e conversas sobre engenharia de IA e desenvolvimento full stack.",
-      ctaEmail: "./enviar-email.sh",
+      text: "Aberto a conversas sobre engenharia de IA, agentes e projetos.",
+      ctaEmail: "Enviar e-mail",
     },
     chat: {
-      panelLabel: "leticia.chat",
       status: "em treinamento",
+      you: "Você",
       greeting: (firstName: string) =>
         `Olá! Eu sou a LeticIA, assistente virtual do ${firstName}. Só respondo perguntas sobre ele — experiência, projetos, skills. Pergunte à vontade!`,
       fallback1: (firstName: string) =>
         `Não consegui me conectar ao meu modelo agora. Tente de novo em instantes, ou fale direto com o ${firstName} pelo e-mail.`,
       fallback2:
-        'Minha conexão falhou aqui. Enquanto isso, dá uma olhada na seção "Sobre" ou use o formulário de contato lá embaixo.',
+        'Minha conexão falhou aqui. Enquanto isso, dá uma olhada na seção "Sobre" ou use os links em "Contato".',
       placeholder: "Pergunte algo…",
       messageLabel: "Mensagem",
       typingLabel: "Digitando",
@@ -186,7 +222,15 @@ export const translations = {
     },
   },
   en: {
+    metaDescription:
+      "AI Engineer — multi-agent systems and LLMs in production. Python · TypeScript · LangGraph · RAG · MCP",
     nav: {
+      main: "Main navigation",
+      menu: "Menu",
+      openMenu: "Open menu",
+      closeMenu: "Close menu",
+      skip: "Skip to content",
+      darkTheme: "Dark theme",
       sobre: "About",
       skills: "Skills",
       experiencia: "Experience",
@@ -195,54 +239,65 @@ export const translations = {
       contato: "Contact",
     },
     hero: {
-      prompt: "$ whoami",
-      role: "Full Stack Developer",
-      tagline: "TypeScript · LangChain · AI Agents · LLMs in Production",
+      role: "AI Engineer",
+      currentCompany: "at Vinna AI",
+      tagline: "Python · TypeScript · LangGraph · RAG · MCP",
       summary:
-        "Full Stack Developer focused on TypeScript, Node.js and NestJS, also working on intelligent automation and AI integration in production-scale products.",
-      ctaProjects: "./view-projects.sh",
-      ctaContact: "$ contact",
-      ctaResume: "↓ resume.pdf",
+        "AI Engineer focused on multi-agent systems and LLMs in production — from prototype to cost-optimized, with quality measured by evals.",
+      ctaProjects: "View case studies",
+      ctaContact: "Contact",
+      ctaResume: "Résumé",
     },
     about: {
-      eyebrow: "cat about.md",
       title: "Who I am",
-      panelLabel: "about.md",
       paragraphs: [
-        "I'm a Mid-Level Full Stack Developer specialized in AI Engineering — building AI agents and conversational systems with LLMs in production. I spent about 3 years at Pedbot, growing from Intern to Mid-Level, moving from traditional full stack development to owning the company's AI agent architecture, serving multiple clients at scale over WhatsApp. I'm currently open to new opportunities.",
+        "I'm an AI Engineer specialized in AI agents and conversational systems with LLMs in production. Over about 3 years in the Funcional group, I grew from intern to mid-level at Pedbot, where I took WhatsApp chatbots from function calling to agents built with LangChain/LangGraph. Later, at Funcional, I applied agents (Claude Code + MCP) to a legacy product. Today I build AI solutions in Python.",
         "My path went through migrating support systems from simple function calling to agents orchestrated with LangChain and LangGraph, including pipelines for data extraction, validation and ambiguity resolution before automated actions run. I also built a proprietary behavioral regression testing framework to validate these agents in production — without relying on LLM-as-judge, validating directly against database state instead.",
         "On MarIA, a WhatsApp sales chatbot, I migrated system communication from synchronous HTTP to asynchronous messaging with RabbitMQ without impacting the user experience. I kept state consistent across concurrent conversations from the same user with Redis distributed locks and fast-message coalescing, avoiding race conditions. I built RESTful and GraphQL APIs with NestJS, plus VTEX e-commerce integrations, Docker/Docker Compose environments and New Relic monitoring.",
-        "I've also worked with AI applied to QA, building test automations for conversational flows with Claude Skills, simulating real support interactions end to end.",
+        "I also apply AI to QA: at Funcional, I built a Claude Code skill that mapped the screens of a legacy product and generated declarative e2e tests, and before that I automated tests for conversational flows with Claude Skills, simulating real end-to-end customer service.",
         "Technically, I have a solid foundation in TypeScript, JavaScript, Python, SQL, Node.js and NestJS, with hands-on experience in RAG, prompt engineering, comparative LLM evaluation (OpenAI and Anthropic/Claude) and asynchronous systems infrastructure at scale. I graduated in Systems Analysis and Development from UNIMAR (2025) and I'm currently pursuing an MBA in AI Engineering & Multi-Agents at FIAP.",
         "I believe my main strength is the combination of real technical progression — a POC I built turned into a paying client contract — and quality rigor: I'd rather validate AI agents directly against system state than trust one LLM judging another.",
       ],
     },
     skills: {
-      eyebrow: "ls stack/",
       title: "Stack & tools",
       categories: {
-        languages: "languages/",
-        ai: "ai & llm/",
-        backend: "backend & frameworks/",
-        apis: "apis/",
-        data: "database & orm/",
-        testing: "testing/",
-        quality: "lint & quality/",
-        infra: "infra & devops/",
-        methodology: "methodologies/",
+        languages: "Languages",
+        ai: "AI and LLMs",
+        backend: "Backend and frameworks",
+        apis: "APIs",
+        data: "Databases and ORM",
+        testing: "Testing",
+        quality: "Lint and quality",
+        infra: "Infrastructure and DevOps",
+        other: "Other tools",
+        methodology: "Methodologies",
       },
+      itemLabels: {},
     },
     experience: {
-      eyebrow: "git log --oneline --graph",
       title: "Experience & Education",
-      badgeExperiencia: "experience",
-      badgeFormacao: "education",
+      legendLabel: "Entry types",
+      badgeExperiencia: "Professional experience",
+      badgeFormacao: "Academic education",
       items: {
+        "vinna-ai": {
+          title: "AI Engineer (Mid-level)",
+          period: "Nov/2026 – present",
+          description:
+            "I build and evolve the company's AI solutions in Python, including a virtual assistant in production and an orchestrator of multiple AIs.",
+        },
+        funcional: {
+          title: "Full Stack Developer (Mid-level)",
+          period: "Sep/2026 – Nov/2026",
+          description:
+            "Reallocated from Pedbot after its incorporation by Funcional. With Claude Code, I built a general flow-testing skill that mapped 321 screens of a 20+-year-old product, gave rise to 116 declarative e2e tests and compared PHP versions, serving as the basis for refining the migration tickets. I also built chained skills that form an agentic incident → change-management flow, with Jira via MCP and human approval at every step.",
+        },
         "pedbot-pleno": {
           title: "Mid-Level Full Stack Developer",
           period: "Feb 2026 – Sep 2026",
           description:
-            "Ran comparative tests between OpenAI and Anthropic (Claude) models and implemented RAG in the support agents. The agent POC built for DPSP evolved into an active contract, cutting agent response time by 50%.",
+            "Ran comparative tests between OpenAI and Anthropic (Claude) models and implemented RAG in the support agents. The agent POC built for DPSP evolved into an active contract, cutting agent response time by 50%. Cut cost per conversation by ~75% (R$0.68 → R$0.17) with prompt caching, prompt reordering and RAG.",
         },
         "pedbot-jr2": {
           title: "Junior Developer II",
@@ -258,7 +313,7 @@ export const translations = {
         },
         "pedbot-estagio": {
           title: "Development Intern",
-          period: "Nov 2023 – Jun 2024",
+          period: "Oct/2023 – Jun/2024",
           description:
             "Foundation in React, TypeScript and JavaScript on full stack development, with first studies in AI applied to products.",
         },
@@ -274,20 +329,13 @@ export const translations = {
         },
         hospital: {
           title: "Technical Support",
-          period: "2022 – 2023",
+          period: "Jan/2023 – Jan/2024",
           description:
             "SQL queries for data extraction and analysis, and development of an institutional website for exam results and medical staff lookup.",
-        },
-        micropro: {
-          title: "Technical Support Analysis",
-          period: "2020 – 2023",
-          description: "Worked in technical support and systems analysis.",
         },
       },
     },
     hackathon: {
-      eyebrow: "ls hackathon/",
-      panelLabel: "hackathon.md",
       edition: "2nd edition",
       role: "Judge",
       description: [
@@ -301,20 +349,48 @@ export const translations = {
       },
     },
     projects: {
-      eyebrow: "ls projects/",
-      title: "Highlights & repositories",
-      featuredLabel: "production cases",
-      reposLabelPrefix: "curl api.github.com/users/",
-      reposLabelSuffix: "/repos",
-      loading: "Loading repositories…",
-      errorText:
-        "Couldn't load the repositories right now. Check them directly on",
-      errorLink: "GitHub",
-      noRepos: "No public repositories found.",
-      noDescription: "No description.",
-      noPreview: "no preview",
-      screenshotAlt: "Screenshot",
+      title: "Case studies",
+      otherCases: "More case studies",
+      githubLink: "More code on GitHub",
+      flow: {
+        title: "Testing workflow at Funcional",
+        screens: "screens mapped",
+        tests: "declarative e2e tests",
+        comparison: "Version comparison",
+      },
+      cost: {
+        title: "Cost per conversation",
+        before: "Before",
+        after: "After",
+        beforeValue: "R$ 0.68",
+        afterValue: "R$ 0.17",
+      },
+      diagrams: {
+        "whatsapp-ai": {
+          title: "Support flow",
+          steps: ["WhatsApp message", "LangChain agent", "WhatsApp reply"],
+          tools: "tool calling",
+        },
+        evals: {
+          title: "How each scenario is validated",
+          steps: ["Conversation scenario", "End-to-end run", "Database state check"],
+        },
+      },
+      trace: {
+        label: "View technical trace",
+        example: "Illustrative example of the agent workflow",
+        replay: "Highlight sequence",
+        response: "contextual response",
+        latency: "latency",
+        status: "online · ready for new agents",
+      },
+      stackLabels: {},
       featured: {
+        "legacy-flow-testing": {
+          name: "Flow-Testing Skill — Legacy Product",
+          description:
+            "Skill built with Claude Code at Funcional that crawled and mapped 321 screens of a 20+-year-old product, generated 116 declarative e2e tests and compared behavior across PHP versions. The study became the basis for refining the team's migration tickets.",
+        },
         "whatsapp-ai": {
           name: "AI-powered WhatsApp Support",
           description:
@@ -323,36 +399,29 @@ export const translations = {
         "projeto-maria": {
           name: "MarIA — WhatsApp Sales Chatbot",
           description:
-            "POC that replaced a legacy PHP/Laravel system with a sales chatbot featuring intelligent LLM-based extraction. Migrated communication from synchronous HTTP to asynchronous messaging (RabbitMQ), with Redis distributed locks and message coalescing to avoid race conditions in concurrent conversations, and LangGraph-driven slot extraction with validation and ambiguity resolution before acting.",
+            "POC that replaced a legacy PHP/Laravel system with a sales chatbot featuring intelligent LLM-based extraction. Migrated communication from synchronous HTTP to asynchronous messaging (RabbitMQ), with Redis distributed locks and message coalescing to avoid race conditions in concurrent conversations, and LangGraph-driven slot extraction with validation and ambiguity resolution before acting. Later, I cut cost per conversation by ~75% (R$0.68 → R$0.17) with per-caller prompt caching, prompt reordering and RAG, raising the cache hit rate from 82% to 93%.",
         },
         evals: {
           name: "MarIA Evals — Behavioral Regression Testing",
           description:
             "Proprietary framework ensuring changes to MarIA don't break already-validated behaviors, testing real end-to-end conversation scenarios and validating directly against database state — without relying on LLM-as-judge.",
         },
-        vtex: {
-          name: "VTEX E-commerce Integrations",
-          description:
-            "Advanced customizations and performance optimizations for e-commerce integrations on the VTEX platform, focused on scalability and observability.",
-        },
       },
     },
     contact: {
-      eyebrow: "./contact.sh",
       title: "Let's talk?",
-      panelLabel: "contact.sh",
-      text: "I'm open to new opportunities, freelance projects and conversations about AI engineering and full stack development.",
-      ctaEmail: "./send-email.sh",
+      text: "Open to conversations about AI engineering, agents and projects.",
+      ctaEmail: "Send email",
     },
     chat: {
-      panelLabel: "leticia.chat",
       status: "in training",
+      you: "You",
       greeting: (firstName: string) =>
         `Hi! I'm LeticIA, ${firstName}'s virtual assistant. I only answer questions about him — experience, projects, skills. Ask away!`,
       fallback1: (firstName: string) =>
         `I couldn't reach my model right now. Try again in a moment, or reach out to ${firstName} directly by e-mail.`,
       fallback2:
-        'My connection failed here. Meanwhile, check out the "About" section or use the contact form below.',
+        'My connection failed here. Meanwhile, check out "About" or use the links in "Contact".',
       placeholder: "Ask something…",
       messageLabel: "Message",
       typingLabel: "Typing",

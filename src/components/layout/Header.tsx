@@ -1,149 +1,136 @@
-import { useEffect, useState } from "react";
-import { createPortal } from "react-dom";
-import { useLanguage } from "../../i18n/LanguageContext";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { profile } from "../../data/profile";
-import { CloseIcon, GithubIcon, LinkedinIcon, MailIcon, MenuIcon, WhatsappIcon } from "../ui/icons";
-import { WinBar } from "../ui/WinBar";
+import { useTheme } from "../../hooks/useTheme";
+import { useLanguage } from "../../i18n/LanguageContext";
+import { CloseIcon, GithubIcon, LinkedinIcon, MailIcon, MenuIcon, MoonIcon, SunIcon, WhatsappIcon } from "../ui/icons";
 import "./Header.css";
 
 export function Header() {
   const { lang, setLang, t } = useLanguage();
+  const { theme, toggleTheme } = useTheme();
   const [menuOpen, setMenuOpen] = useState(false);
+  const brandRef = useRef<HTMLAnchorElement>(null);
+  const menuRef = useRef<HTMLDialogElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
 
   const navItems = [
     { href: "#sobre", label: t.nav.sobre },
-    { href: "#skills", label: t.nav.skills },
-    { href: "#experiencia", label: t.nav.experiencia },
-    { href: "#hackathon", label: t.nav.hackathon },
     { href: "#projetos", label: t.nav.projetos },
+    { href: "#experiencia", label: t.nav.experiencia },
+    { href: "#skills", label: t.nav.skills },
+    { href: "#hackathon", label: t.nav.hackathon },
     { href: "#contato", label: t.nav.contato },
   ];
 
   useEffect(() => {
-    document.body.style.overflow = menuOpen ? "hidden" : "";
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [menuOpen]);
+    const desktop = window.matchMedia("(min-width: 881px)");
 
-  useEffect(() => {
-    if (!menuOpen) return;
-
-    function handleKey(event: KeyboardEvent) {
-      if (event.key === "Escape") setMenuOpen(false);
+    function closeOnDesktop(event: MediaQueryListEvent) {
+      if (event.matches && menuRef.current?.open) {
+        menuRef.current.close();
+        brandRef.current?.focus();
+      }
     }
 
-    window.addEventListener("keydown", handleKey);
-    return () => window.removeEventListener("keydown", handleKey);
-  }, [menuOpen]);
+    desktop.addEventListener("change", closeOnDesktop);
+    return () => desktop.removeEventListener("change", closeOnDesktop);
+  }, []);
 
-  const LangSwitch = (
-    <div className="lang-switch" role="group" aria-label="Idioma / Language">
-      <button
-        type="button"
-        className={lang === "pt" ? "lang-btn lang-btn-active" : "lang-btn"}
-        onClick={() => setLang("pt")}
-        aria-pressed={lang === "pt"}
-      >
-        PT
-      </button>
-      <button
-        type="button"
-        className={lang === "en" ? "lang-btn lang-btn-active" : "lang-btn"}
-        onClick={() => setLang("en")}
-        aria-pressed={lang === "en"}
-      >
-        EN
-      </button>
-    </div>
-  );
+  function openMenu() {
+    const menu = menuRef.current;
+    if (!menu || menu.open) return;
+    menu.showModal();
+    setMenuOpen(true);
+    closeRef.current?.focus();
+  }
 
-  const SocialIcons = (
-    <div className="social-icons">
-      <a href={profile.github} target="_blank" rel="noreferrer" aria-label={t.common.github}>
-        <GithubIcon />
-      </a>
-      <a href={profile.linkedin} target="_blank" rel="noreferrer" aria-label={t.common.linkedin}>
-        <LinkedinIcon />
-      </a>
-      <a href={profile.whatsapp} target="_blank" rel="noreferrer" aria-label="WhatsApp">
-        <WhatsappIcon />
-      </a>
-      <a href={`mailto:${profile.email}`} aria-label={t.common.email}>
-        <MailIcon />
-      </a>
-    </div>
-  );
+  function followMenuLink(event: MouseEvent<HTMLAnchorElement>) {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const section = document.getElementById(event.currentTarget.hash.slice(1));
+    menuRef.current?.close();
+    section?.focus({ preventScroll: true });
+  }
 
   return (
-    <header className="site-header">
-      <div className="site-header-inner">
-        <a href="#topo" className="brand">
-          vinicius<span className="brand-dot">.</span>dev
-        </a>
+    <>
+      <a href="#main-content" className="skip-link btn btn-primary">{t.nav.skip}</a>
+      <header className="site-header">
+        <div className="site-header-inner">
+          <a href="#topo" className="brand" ref={brandRef} aria-label={profile.name}>
+            <span className="brand-mark" aria-hidden="true">VT</span>
+            <span className="brand-name">{profile.name}</span>
+          </a>
 
-        <nav className="nav">
-          {navItems.map((item) => (
-            <a key={item.href} href={item.href}>
-              {item.label}
-            </a>
-          ))}
-        </nav>
+          <nav className="nav" aria-label={t.nav.main}>
+            {navItems.map((item) => <a key={item.href} href={item.href}>{item.label}</a>)}
+          </nav>
 
-        <div className="header-actions">
-          {LangSwitch}
-          {SocialIcons}
-
-          <button
-            type="button"
-            className="menu-toggle"
-            onClick={() => setMenuOpen((prev) => !prev)}
-            aria-expanded={menuOpen}
-            aria-label={menuOpen ? "Fechar menu" : "Abrir menu"}
-          >
-            {menuOpen ? <CloseIcon /> : <MenuIcon />}
-          </button>
-        </div>
-      </div>
-
-      {createPortal(
-        <>
-          {/* Renderizado via portal, direto em <body>: o header tem
-              backdrop-filter, que cria um novo "containing block" pra
-              descendentes position:fixed — travaria o drawer dentro dos
-              64px do header em vez do viewport inteiro se ficasse aninhado
-              ali dentro. */}
-          <div
-            className={`menu-backdrop${menuOpen ? " menu-backdrop-open" : ""}`}
-            onClick={() => setMenuOpen(false)}
-            aria-hidden="true"
-          />
-
-          <div
-            className={`menu-drawer${menuOpen ? " menu-drawer-open" : ""}`}
-            role="dialog"
-            aria-label="Menu de navegação"
-            aria-hidden={!menuOpen}
-          >
-            <WinBar className="menu-drawer-bar">menu.sh</WinBar>
-
-            <nav className="menu-drawer-nav">
-              {navItems.map((item) => (
-                <a key={item.href} href={item.href} onClick={() => setMenuOpen(false)}>
-                  <span className="menu-drawer-nav-prefix">$</span>
-                  {item.label}
-                </a>
-              ))}
-            </nav>
-
-            <div className="menu-drawer-footer">
-              {LangSwitch}
-              {SocialIcons}
+          <div className="header-actions">
+            <div className="lang-switch" role="group" aria-label="Idioma / Language">
+              <button type="button" className="lang-btn" onClick={() => setLang("pt")} aria-pressed={lang === "pt"}>PT</button>
+              <button type="button" className="lang-btn" onClick={() => setLang("en")} aria-pressed={lang === "en"}>EN</button>
             </div>
+            <button
+              type="button"
+              className="theme-toggle"
+              onClick={toggleTheme}
+              aria-pressed={theme === "dark"}
+              aria-label={t.nav.darkTheme}
+              title={t.nav.darkTheme}
+            >
+              {theme === "dark" ? <SunIcon aria-hidden="true" /> : <MoonIcon aria-hidden="true" />}
+            </button>
+            <button
+              type="button"
+              className="menu-toggle"
+              onClick={openMenu}
+              aria-expanded={menuOpen}
+              aria-haspopup="dialog"
+              aria-controls="navigation-menu"
+              aria-label={t.nav.openMenu}
+            >
+              <MenuIcon aria-hidden="true" />
+            </button>
           </div>
-        </>,
-        document.body,
-      )}
-    </header>
+        </div>
+      </header>
+
+      <dialog
+        id="navigation-menu"
+        className="menu-drawer"
+        ref={menuRef}
+        aria-labelledby="menu-title"
+        onClose={(event) => setMenuOpen(event.currentTarget.open)}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) menuRef.current?.close();
+        }}
+      >
+        <div className="menu-drawer-content">
+          <div className="menu-drawer-heading">
+            <h2 id="menu-title">{t.nav.menu}</h2>
+            <button
+              ref={closeRef}
+              type="button"
+              className="menu-close"
+              onClick={() => menuRef.current?.close()}
+              aria-label={t.nav.closeMenu}
+            >
+              <CloseIcon aria-hidden="true" />
+            </button>
+          </div>
+          <nav className="menu-drawer-nav" aria-label={t.nav.main}>
+            {navItems.map((item) => (
+              <a key={item.href} href={item.href} onClick={followMenuLink}>{item.label}</a>
+            ))}
+          </nav>
+          <div className="social-icons">
+            <a href={profile.github} target="_blank" rel="noreferrer" aria-label={t.common.github}><GithubIcon aria-hidden="true" /></a>
+            <a href={profile.linkedin} target="_blank" rel="noreferrer" aria-label={t.common.linkedin}><LinkedinIcon aria-hidden="true" /></a>
+            <a href={profile.whatsapp} target="_blank" rel="noreferrer" aria-label="WhatsApp"><WhatsappIcon aria-hidden="true" /></a>
+            <a href={"mailto:" + profile.email} aria-label={t.common.email}><MailIcon aria-hidden="true" /></a>
+          </div>
+        </div>
+      </dialog>
+    </>
   );
 }

@@ -3,20 +3,24 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Portfólio de Vinicius Tamae Chicalé — Desenvolvedor Full Stack Pleno especializado em TypeScript, Node.js, NestJS e agentes de IA com LangChain."
+      content="AI Engineer — sistemas multiagentes e LLMs em produção. Python · TypeScript · LangGraph · RAG · MCP"
     />
-    <title>Vinicius Tamae Chicalé · Portfólio</title>
+    <title>Vinicius Tamae · AI Engineer</title>
+    <script>
+      try {
+        var savedTheme = localStorage.getItem("portfolio-theme");
+        document.documentElement.dataset.theme =
+          savedTheme === "dark" || savedTheme === "light"
+            ? savedTheme
+            : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      } catch (error) {}
+    </script>
   </head>
   <body>
-    <div class="ambient-glow" aria-hidden="true">
-      <span class="ambient-pulse ambient-pulse-1"></span>
-      <span class="ambient-pulse ambient-pulse-2"></span>
-      <span class="ambient-pulse ambient-pulse-3"></span>
-      <span class="ambient-pulse ambient-pulse-4"></span>
-    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

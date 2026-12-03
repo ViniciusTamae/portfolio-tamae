@@ -1,4 +1,4 @@
-# Portfólio — Vinicius Tamae Chicalé
+# Portfólio — Vinicius Tamae
 
 Site de portfólio pessoal construído com **React + Vite + TypeScript**, tema dark, apresentando bio, skills, experiência/formação, projetos (destaques manuais + repositórios do GitHub via API) e contato.
 
