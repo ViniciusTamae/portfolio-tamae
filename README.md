@@ -1,6 +1,6 @@
 # Portfólio — Vinicius Tamae
 
-Site de portfólio pessoal construído com **React + Vite + TypeScript**, tema dark, apresentando bio, skills, experiência/formação, projetos (destaques manuais + repositórios do GitHub via API) e contato.
+Site de portfólio pessoal construído com **React + Vite + TypeScript**, temas claro e escuro, apresentando bio, skills, experiência/formação, projetos (cases manuais + link para o GitHub) e contato.
 
 ## Rodando localmente
 
@@ -11,6 +11,8 @@ npm run dev
 
 Acesse `http://localhost:5173`.
 
+> Prévia local já configurada nesta máquina: use exclusivamente `http://localhost:8080/`. Ela roda o Vite sobre esta cópia (reflete as edições) e já responde a LeticIA em `/api/chat`.
+
 ## Build de produção
 
 ```bash
@@ -18,14 +20,38 @@ npm run build
 npm run preview
 ```
 
+## Estrutura
+
+```text
+api/chat.ts                 função serverless da LeticIA (/api/chat); lê src/data e src/i18n
+public/                     arquivos servidos como estão (currículos PDF, fontes, favicon)
+src/
+  main.tsx                  entrada do Vite
+  app/App.tsx               composição da página (ordem das seções, chat)
+  features/
+    portfolio/
+      sections/             Hero, About, Projects, Experience, Skills, Hackathon, Contact (TSX + CSS)
+      components/           peças só do portfólio (AgentTrace, CountUp, PortraitFrame)
+      hooks/                useInView, useScrollReveal, useTimelineProgress
+    leticia/                ChatWidget (TSX + CSS) e chamada HTTP a /api/chat
+  components/
+    layout/                 Header e Footer
+    ui/icons.tsx            ícones usados em várias áreas
+  hooks/                    hooks compartilhados (useTheme, useActiveSection)
+  data/                     conteúdo do site (também usado por api/chat.ts)
+  i18n/                     textos PT/EN e contexto de idioma
+  assets/                   imagens importadas pelo código
+  styles/global.css         tokens de cor (claro/escuro), fontes e estilos base
+```
+
 ## Editando o conteúdo
 
-Todo o conteúdo do site fica centralizado em `src/data/`:
+- `src/data/profile.ts` — nome, bio, skills, links sociais, currículos por idioma, timeline de experiência/formação.
+- `src/data/projects.ts` — cases em destaque.
+- `src/data/hackathon.ts` — seção do hackathon.
+- `src/i18n/translations.ts` — textos fixos da interface em PT e EN.
 
-- `src/data/profile.ts` — nome, bio, skills, links sociais, timeline de experiência/formação.
-- `src/data/projects.ts` — projetos em destaque (cards manuais).
-
-Os repositórios do GitHub são buscados automaticamente em tempo real via `src/hooks/useGithubRepos.ts` (usuário definido em `profile.githubUser`).
+A lista automática de repositórios do GitHub saiu: a seção de projetos mostra só um link para o perfil (`profile.github`).
 
 ## Docker
 

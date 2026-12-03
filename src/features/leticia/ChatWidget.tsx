@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { profile } from "../../data/profile";
 import { useLanguage } from "../../i18n/LanguageContext";
-import { ChatIcon, CloseIcon, MinimizeIcon, SendIcon } from "../ui/icons";
+import { ChatIcon, CloseIcon, MinimizeIcon, SendIcon } from "../../components/ui/icons";
 import "./ChatWidget.css";
 
 type ChatMessage = {

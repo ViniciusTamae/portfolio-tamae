@@ -7,6 +7,7 @@ const REVEAL_SELECTORS = [
   ".section-intro",
   ".timeline-legend",
   ".about-text > p",
+  ".about-highlights > div",
   ".projects-subtitle",
   ".featured-card",
   ".projects-github",

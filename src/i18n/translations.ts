@@ -20,7 +20,6 @@ export const translations = {
     },
     hero: {
       role: "AI Engineer",
-      currentCompany: "na Vinna AI",
       tagline: "Python · TypeScript · LangGraph · RAG · MCP",
       summary:
         "AI Engineer focado em sistemas multiagentes e LLMs em produção — do protótipo ao custo otimizado, com qualidade medida por evals.",
@@ -30,6 +29,12 @@ export const translations = {
     },
     about: {
       title: "Quem sou eu",
+      highlightsLabel: "Destaques",
+      highlights: [
+        { value: "~3 anos", label: "no grupo Funcional, de estagiário a pleno" },
+        { value: "−75%", label: "no custo por atendimento do MarIA (R$ 0,68 → R$ 0,17)" },
+        { value: "POC → contrato", label: "o agente criado para a DPSP virou cliente pagante" },
+      ],
       paragraphs: [
         "Sou AI Engineer, especializado em agentes de IA e sistemas conversacionais com LLMs em produção. Em cerca de 3 anos no grupo Funcional, cresci de estagiário a pleno na Pedbot, onde levei os chatbots de WhatsApp de function calling para agentes com LangChain/LangGraph. Depois, já na Funcional, apliquei agentes (Claude Code + MCP) a um produto legado. Hoje desenvolvo soluções de IA em Python.",
         "Minha trajetória passou por migrar sistemas de atendimento de function calling simples para agentes orquestrados com LangChain e LangGraph, incluindo pipelines de extração de dados, validação e resolução de ambiguidade antes da execução de ações automatizadas. Construí também um framework próprio de testes de regressão comportamental para validar esses agentes em produção — sem depender de LLM-as-judge, com validação direta no estado do banco de dados.",
@@ -160,6 +165,27 @@ export const translations = {
           steps: ["Cenário de conversa", "Execução ponta a ponta", "Validação no estado do banco"],
         },
       },
+      transport: {
+        title: "Comunicação entre sistemas",
+        flipOpen: "Ver antes e depois",
+        flipBack: "Voltar",
+        controlLabel: "Comparar a comunicação antes e depois da migração",
+        note: "Esquema ilustrativo",
+        systemA: "Sistema A",
+        systemB: "Sistema B",
+        before: {
+          transport: "HTTP síncrono",
+          request: "requisição",
+          response: "resposta",
+          summary: "Quem chama espera a resposta do outro sistema para seguir.",
+        },
+        after: {
+          transport: "Mensageria assíncrona com RabbitMQ",
+          broker: "mensageria assíncrona",
+          summary: "As mensagens passam pelo RabbitMQ, sem que quem envia fique esperando a resposta.",
+          detail: "Em conversas concorrentes, locks distribuídos no Redis e coalescing de mensagens evitam race conditions.",
+        },
+      },
       trace: {
         label: "Ver rastreamento técnico",
         example: "Exemplo ilustrativo do fluxo do agente",
@@ -240,7 +266,6 @@ export const translations = {
     },
     hero: {
       role: "AI Engineer",
-      currentCompany: "at Vinna AI",
       tagline: "Python · TypeScript · LangGraph · RAG · MCP",
       summary:
         "AI Engineer focused on multi-agent systems and LLMs in production — from prototype to cost-optimized, with quality measured by evals.",
@@ -250,6 +275,12 @@ export const translations = {
     },
     about: {
       title: "Who I am",
+      highlightsLabel: "Highlights",
+      highlights: [
+        { value: "~3 years", label: "in the Funcional group, from intern to mid-level" },
+        { value: "−75%", label: "cost per conversation on MarIA (R$ 0.68 → R$ 0.17)" },
+        { value: "POC → contract", label: "the agent built for DPSP became a paying client" },
+      ],
       paragraphs: [
         "I'm an AI Engineer specialized in AI agents and conversational systems with LLMs in production. Over about 3 years in the Funcional group, I grew from intern to mid-level at Pedbot, where I took WhatsApp chatbots from function calling to agents built with LangChain/LangGraph. Later, at Funcional, I applied agents (Claude Code + MCP) to a legacy product. Today I build AI solutions in Python.",
         "My path went through migrating support systems from simple function calling to agents orchestrated with LangChain and LangGraph, including pipelines for data extraction, validation and ambiguity resolution before automated actions run. I also built a proprietary behavioral regression testing framework to validate these agents in production — without relying on LLM-as-judge, validating directly against database state instead.",
@@ -374,6 +405,27 @@ export const translations = {
         evals: {
           title: "How each scenario is validated",
           steps: ["Conversation scenario", "End-to-end run", "Database state check"],
+        },
+      },
+      transport: {
+        title: "Communication between systems",
+        flipOpen: "View before and after",
+        flipBack: "Back to case",
+        controlLabel: "Compare communication before and after the migration",
+        note: "Illustrative diagram",
+        systemA: "System A",
+        systemB: "System B",
+        before: {
+          transport: "Synchronous HTTP",
+          request: "request",
+          response: "response",
+          summary: "The caller waits for the other system's response before moving on.",
+        },
+        after: {
+          transport: "Asynchronous messaging with RabbitMQ",
+          broker: "asynchronous messaging",
+          summary: "Messages go through RabbitMQ, so the sender doesn't wait for a response.",
+          detail: "In concurrent conversations, Redis distributed locks and message coalescing prevent race conditions.",
         },
       },
       trace: {

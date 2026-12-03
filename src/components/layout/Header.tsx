@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react";
 import { profile } from "../../data/profile";
+import { useActiveSection } from "../../hooks/useActiveSection";
 import { useTheme } from "../../hooks/useTheme";
 import { useLanguage } from "../../i18n/LanguageContext";
 import { CloseIcon, GithubIcon, LinkedinIcon, MailIcon, MenuIcon, MoonIcon, SunIcon, WhatsappIcon } from "../ui/icons";
@@ -21,6 +22,23 @@ export function Header() {
     { href: "#hackathon", label: t.nav.hackathon },
     { href: "#contato", label: t.nav.contato },
   ];
+
+  const activeSection = useActiveSection(navItems.map((item) => item.href.slice(1)));
+  const navRef = useRef<HTMLElement>(null);
+  const [indicator, setIndicator] = useState<{ left: number; width: number } | null>(null);
+
+  // Posiciona o sublinhado deslizante sob o link da seção atual.
+  useLayoutEffect(() => {
+    function place() {
+      const link = activeSection
+        ? navRef.current?.querySelector<HTMLAnchorElement>(`a[href="#${activeSection}"]`)
+        : null;
+      setIndicator(link && link.offsetWidth ? { left: link.offsetLeft, width: link.offsetWidth } : null);
+    }
+    place();
+    window.addEventListener("resize", place);
+    return () => window.removeEventListener("resize", place);
+  }, [activeSection, lang]);
 
   useEffect(() => {
     const desktop = window.matchMedia("(min-width: 881px)");
@@ -61,8 +79,18 @@ export function Header() {
             <span className="brand-name">{profile.name}</span>
           </a>
 
-          <nav className="nav" aria-label={t.nav.main}>
-            {navItems.map((item) => <a key={item.href} href={item.href}>{item.label}</a>)}
+          <nav className="nav" aria-label={t.nav.main} ref={navRef}>
+            {navItems.map((item) => (
+              <a key={item.href} href={item.href} aria-current={activeSection === item.href.slice(1) ? "location" : undefined}>
+                {item.label}
+              </a>
+            ))}
+            <span
+              className="nav-indicator"
+              aria-hidden="true"
+              data-visible={indicator !== null}
+              style={indicator ? ({ "--indicator-left": indicator.left + "px", "--indicator-width": indicator.width + "px" } as CSSProperties) : undefined}
+            />
           </nav>
 
           <div className="header-actions">
@@ -73,7 +101,10 @@ export function Header() {
             <button
               type="button"
               className="theme-toggle"
-              onClick={toggleTheme}
+              onClick={(event) => {
+                const box = event.currentTarget.getBoundingClientRect();
+                toggleTheme({ x: box.left + box.width / 2, y: box.top + box.height / 2 });
+              }}
               aria-pressed={theme === "dark"}
               aria-label={t.nav.darkTheme}
               title={t.nav.darkTheme}
@@ -120,7 +151,14 @@ export function Header() {
           </div>
           <nav className="menu-drawer-nav" aria-label={t.nav.main}>
             {navItems.map((item) => (
-              <a key={item.href} href={item.href} onClick={followMenuLink}>{item.label}</a>
+              <a
+                key={item.href}
+                href={item.href}
+                onClick={followMenuLink}
+                aria-current={activeSection === item.href.slice(1) ? "location" : undefined}
+              >
+                {item.label}
+              </a>
             ))}
           </nav>
           <div className="social-icons">

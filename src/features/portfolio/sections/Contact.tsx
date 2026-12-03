@@ -1,6 +1,6 @@
-import { profile } from "../../data/profile";
-import { useLanguage } from "../../i18n/LanguageContext";
-import { LinkedinIcon, MailIcon, WhatsappIcon } from "../ui/icons";
+import { profile } from "../../../data/profile";
+import { useLanguage } from "../../../i18n/LanguageContext";
+import { LinkedinIcon, MailIcon, WhatsappIcon } from "../../../components/ui/icons";
 import "./Contact.css";
 
 export function Contact() {

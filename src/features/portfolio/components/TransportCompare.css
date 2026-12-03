@@ -1,0 +1,302 @@
+/* Comparador Antes/Depois do transporte do MarIA. Fica separado do bloco de
+   custo (outro fundo e outra cor de destaque) para não parecer a causa dele.
+   As animações reaproveitam os keyframes de Projects.css e só rodam após a troca. */
+.case-compare {
+  --accent: var(--petrol);
+  container-type: inline-size;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1rem;
+  margin-block: 1.1rem 0;
+  padding: clamp(0.85rem, 2vw, 1.15rem);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--paper);
+}
+
+.case-compare figcaption {
+  color: var(--petrol-dark);
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.compare-toggle {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--control-line);
+  border-radius: 5px;
+}
+
+.compare-toggle button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 0.85rem;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--petrol-dark);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 180ms ease, box-shadow 180ms ease;
+}
+
+.compare-toggle button:hover { background: var(--sage); }
+
+/* Estado selecionado: fundo e contorno interno (não depende só da cor). */
+.compare-toggle button[aria-pressed="true"] {
+  background: var(--sage);
+  box-shadow: inset 0 0 0 2px var(--petrol);
+  cursor: default;
+}
+
+.compare-panel {
+  flex-basis: 100%;
+  min-width: 0;
+}
+
+.compare-status {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 0.84rem;
+  line-height: 1.45;
+}
+
+.compare-status strong {
+  display: block;
+  color: var(--ink);
+}
+
+.compare-flow {
+  --connector: 2.25rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: var(--connector);
+  margin: 0.85rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.case-compare[data-mode="before"] .compare-flow { gap: 0; }
+
+.compare-node {
+  position: relative;
+  display: grid;
+  place-content: center;
+  gap: 0.15rem;
+  min-width: 0;
+  min-height: 3.4rem;
+  padding: 0.55rem;
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  overflow-wrap: normal;
+}
+
+.compare-broker { box-shadow: inset 0 0 0 1px var(--accent); }
+.compare-broker strong { font-size: 0.86rem; }
+
+.compare-broker span {
+  color: var(--ink-muted);
+  font-size: 0.72rem;
+  font-weight: 500;
+}
+
+/* Depois: setas de mão única entre as caixas. A haste ocupa quase todo o vão
+   e termina sob a ponta, para a seta ficar contínua. */
+.compare-node + .compare-node::before,
+.compare-node + .compare-node::after {
+  content: "";
+  position: absolute;
+}
+
+.compare-node + .compare-node::before {
+  top: calc(50% - 1px);
+  right: calc(100% + 3px);
+  width: calc(var(--connector) - 5px);
+  height: 2px;
+  background: var(--accent);
+  transform-origin: left;
+}
+
+.compare-node + .compare-node::after {
+  top: calc(50% - 5px);
+  right: calc(100% + 1px);
+  border-block: 5px solid transparent;
+  border-left: 6px solid var(--accent);
+}
+
+/* Antes: ida e volta entre os dois sistemas. */
+.compare-link {
+  display: grid;
+  align-content: center;
+  gap: 0.55rem;
+  min-width: 0;
+  padding-inline: 0.4rem;
+  color: var(--petrol-dark);
+  font-size: 0.74rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.compare-arrow {
+  position: relative;
+  display: block;
+  padding-bottom: 0.4rem;
+}
+
+.compare-arrow::before,
+.compare-arrow::after {
+  content: "";
+  position: absolute;
+}
+
+.compare-arrow::before {
+  left: 0;
+  right: 5px;
+  bottom: 0;
+  height: 2px;
+  background: var(--accent);
+  transform-origin: left;
+}
+
+.compare-arrow::after {
+  right: 0;
+  bottom: -4px;
+  border-block: 5px solid transparent;
+  border-left: 6px solid var(--accent);
+}
+
+.compare-arrow-back::before {
+  left: 5px;
+  right: 0;
+  transform-origin: right;
+}
+
+.compare-arrow-back::after {
+  right: auto;
+  left: 0;
+  border-left: 0;
+  border-right: 6px solid var(--accent);
+}
+
+.compare-detail,
+.compare-note {
+  margin: 0.75rem 0 0;
+  color: var(--ink-muted);
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.compare-note {
+  margin-top: 0.5rem;
+  font-size: 0.72rem;
+}
+
+/* Transição curta, uma vez por troca. Com movimento reduzido, a regra global
+   desliga as animações e a troca é imediata. */
+.compare-flow[data-animate] > li { animation: diagram-step 260ms var(--ease) both; }
+.compare-flow[data-animate] > li:nth-child(2) { animation-delay: 60ms; }
+.compare-flow[data-animate] > li:nth-child(3) { animation-delay: 120ms; }
+
+.compare-flow[data-animate] .compare-arrow::before { animation: evidence-mark 300ms var(--ease) 140ms both; }
+.compare-flow[data-animate] .compare-arrow-back::before { animation-delay: 440ms; }
+
+.compare-flow[data-animate] .compare-node + .compare-node::before { animation: evidence-mark 300ms var(--ease) 140ms both; }
+.compare-flow[data-animate] .compare-node:last-child::before { animation-delay: 420ms; }
+
+.compare-flow[data-animate] .compare-broker {
+  animation: diagram-step 260ms var(--ease) 60ms both, diagram-arrive 480ms ease 380ms;
+}
+
+/* Em espaço estreito o fluxo fica vertical. */
+@container (max-width: 360px) {
+  .compare-flow {
+    --connector: 1.75rem;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .compare-node { min-height: 2.9rem; }
+
+  .compare-node + .compare-node::before {
+    top: auto;
+    right: auto;
+    left: calc(50% - 1px);
+    bottom: calc(100% + 3px);
+    width: 2px;
+    height: calc(var(--connector) - 5px);
+    transform-origin: top;
+  }
+
+  .compare-node + .compare-node::after {
+    top: auto;
+    right: auto;
+    left: calc(50% - 5px);
+    bottom: calc(100% + 1px);
+    border: 0;
+    border-inline: 5px solid transparent;
+    border-top: 6px solid var(--accent);
+  }
+
+  .compare-link {
+    grid-template-columns: repeat(2, max-content);
+    justify-content: center;
+    gap: 1.4rem;
+    padding-block: 0.4rem;
+  }
+
+  .compare-arrow {
+    display: flex;
+    align-items: center;
+    min-height: 2.6rem;
+    padding: 0 0 0 0.85rem;
+  }
+
+  .compare-arrow::before {
+    top: 0;
+    bottom: 5px;
+    left: 4px;
+    right: auto;
+    width: 2px;
+    height: auto;
+    transform-origin: top;
+  }
+
+  .compare-arrow::after {
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: auto;
+    border: 0;
+    border-inline: 5px solid transparent;
+    border-top: 6px solid var(--accent);
+  }
+
+  .compare-arrow-back::before {
+    top: 5px;
+    bottom: 0;
+    transform-origin: bottom;
+  }
+
+  .compare-arrow-back::after {
+    top: 0;
+    bottom: auto;
+    border-top: 0;
+    border-bottom: 6px solid var(--accent);
+  }
+
+  .compare-flow[data-animate] .compare-arrow::before,
+  .compare-flow[data-animate] .compare-node + .compare-node::before {
+    animation-name: diagram-drop;
+  }
+}

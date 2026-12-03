@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { flushSync } from "react-dom";
 
 export type Theme = "light" | "dark";
 
@@ -39,14 +40,36 @@ export function useTheme() {
     return () => media.removeEventListener("change", followSystem);
   }, []);
 
-  function toggleTheme() {
+  /** Troca o tema; com `origin`, a nova paleta se expande em círculo a partir dali. */
+  function toggleTheme(origin?: { x: number; y: number }) {
     const next: Theme = theme === "dark" ? "light" : "dark";
-    setThemeState(next);
     try {
       window.localStorage.setItem(STORAGE_KEY, next);
     } catch {
       // Sem storage: a escolha vale só para esta sessão.
     }
+
+    const apply = () => {
+      flushSync(() => setThemeState(next));
+      applyTheme(next);
+    };
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!origin || reduceMotion || typeof document.startViewTransition !== "function") {
+      apply();
+      return;
+    }
+
+    const root = document.documentElement;
+    const radius = Math.hypot(
+      Math.max(origin.x, window.innerWidth - origin.x),
+      Math.max(origin.y, window.innerHeight - origin.y),
+    );
+    root.style.setProperty("--theme-x", origin.x + "px");
+    root.style.setProperty("--theme-y", origin.y + "px");
+    root.style.setProperty("--theme-r", Math.ceil(radius) + "px");
+    root.dataset.themeSwitching = "";
+    const transition = document.startViewTransition(apply);
+    transition.finished.finally(() => delete root.dataset.themeSwitching);
   }
 
   return { theme, toggleTheme };

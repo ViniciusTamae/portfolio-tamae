@@ -1,5 +1,5 @@
-import { profile } from "../../data/profile";
-import { useLanguage } from "../../i18n/LanguageContext";
+import { profile } from "../../../data/profile";
+import { useLanguage } from "../../../i18n/LanguageContext";
 import "./Skills.css";
 
 export function Skills() {

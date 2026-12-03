@@ -1,7 +1,8 @@
-import operatorPhoto from "../../assets/operator.png";
-import { profile } from "../../data/profile";
-import { useLanguage } from "../../i18n/LanguageContext";
-import { DownloadIcon } from "../ui/icons";
+import operatorPhoto from "../../../assets/operator.png";
+import { profile } from "../../../data/profile";
+import { useLanguage } from "../../../i18n/LanguageContext";
+import { DownloadIcon } from "../../../components/ui/icons";
+import { PortraitFrame } from "../components/PortraitFrame";
 import "./Hero.css";
 
 export function Hero() {
@@ -12,11 +13,7 @@ export function Hero() {
   return (
     <section id="topo" className="section hero" tabIndex={-1}>
       <div className="hero-copy">
-        <div className="hero-role">
-          <p>{t.hero.role}</p>
-          <span aria-hidden="true">·</span>
-          <p>{t.hero.currentCompany}</p>
-        </div>
+        <p className="hero-role">{t.hero.role}</p>
         <h1>{profile.name}</h1>
         <p className="hero-summary">{t.hero.summary}</p>
         <p className="hero-tagline">{t.hero.tagline}</p>
@@ -37,6 +34,7 @@ export function Hero() {
       </div>
 
       <figure className="hero-portrait">
+        <PortraitFrame />
         <img src={operatorPhoto} alt={profile.name} width="575" height="434" />
       </figure>
     </section>

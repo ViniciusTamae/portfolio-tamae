@@ -1,10 +1,12 @@
 import { useState, type CSSProperties } from "react";
-import { useLanguage } from "../../i18n/LanguageContext";
+import { useLanguage } from "../../../i18n/LanguageContext";
 import "./AgentTrace.css";
 
 export function AgentTrace() {
   const { t } = useLanguage();
   const [highlighting, setHighlighting] = useState(false);
+  // Ao abrir, as linhas são "digitadas" uma vez, em sequência.
+  const [typing, setTyping] = useState(false);
   const { label, example, replay, response, latency, status } = t.projects.trace;
 
   const lines = [
@@ -20,19 +22,24 @@ export function AgentTrace() {
 
   return (
     <details className="agent-trace" onToggle={(event) => {
-      if (!event.currentTarget.open) setHighlighting(false);
+      const open = event.currentTarget.open;
+      setTyping(open);
+      if (!open) setHighlighting(false);
     }}>
       <summary>{label} <code>agent.trace</code></summary>
       <p>{example}</p>
-      <pre className="agent-trace-body" data-highlight={highlighting}>
+      <pre className="agent-trace-body" data-highlight={highlighting} data-typing={typing}>
         <code>
           {lines.map((line, index) => (
             <span
               key={line}
-              style={{ "--trace-delay": index * 55 + "ms" } as CSSProperties}
-              onAnimationEnd={index === lines.length - 1 ? () => setHighlighting(false) : undefined}
+              style={{ "--trace-delay": index * 55 + "ms", "--type-delay": index * 230 + "ms" } as CSSProperties}
+              onAnimationEnd={index === lines.length - 1 ? (event) => {
+                if (event.animationName === "trace-type") setTyping(false);
+                else setHighlighting(false);
+              } : undefined}
             >
-              {line}{"\n"}
+              {line}
             </span>
           ))}
         </code>

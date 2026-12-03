@@ -35,6 +35,18 @@
   font: inherit;
 }
 
+.agent-trace-body span { display: block; }
+
+/* Digitação: cada linha é revelada da esquerda para a direita, em sequência. */
+.agent-trace-body[data-typing="true"] span {
+  animation: trace-type 210ms steps(16, end) var(--type-delay) both;
+}
+
+@keyframes trace-type {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
 .agent-trace-body[data-highlight="true"] span {
   animation: trace-highlight 470ms ease var(--trace-delay) backwards;
 }

@@ -28,6 +28,25 @@
 
 .lead-cases .featured-card { --card-rows: 4; }
 
+/* Elevação ao passar o mouse. A transição repete a da revelação ao rolar
+   (opacity/translate) porque esta regra tem precedência sobre ela. */
+.featured-grid .featured-card {
+  transition:
+    opacity 620ms var(--ease) var(--reveal-delay, 0ms),
+    translate 720ms var(--ease) var(--reveal-delay, 0ms),
+    transform 260ms var(--ease),
+    box-shadow 260ms ease,
+    border-color 260ms ease;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .featured-grid .featured-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--control-line);
+    box-shadow: var(--shadow);
+  }
+}
+
 @supports not (grid-template-rows: subgrid) {
   .featured-card { display: flex; flex-direction: column; }
 }
@@ -139,10 +158,116 @@
   animation: evidence-mark 520ms var(--ease) both;
 }
 
+/* A barra de "Depois" nasce do tamanho de "Antes" e encolhe junto com a contagem. */
+.case-evidence[data-in-view="true"] .case-cost .case-cost-after::after {
+  animation: cost-shrink 950ms cubic-bezier(0.33, 1, 0.68, 1) both;
+}
+
+@keyframes cost-shrink {
+  from { transform: scaleX(4); }
+  to { transform: scaleX(1); }
+}
+
+.case-flow strong, .case-cost dd { font-variant-numeric: tabular-nums; }
+
 @keyframes evidence-mark {
   from { transform: scaleX(0.12); }
   to { transform: scaleX(1); }
 }
+
+/* Card do MarIA com verso (comparador Antes/Depois). A virada gira o próprio
+   card em 3D; a perspectiva vem da grade e mira a coluna do MarIA (direita). */
+.lead-cases {
+  perspective: 2200px;
+  perspective-origin: 75% 50%;
+}
+
+.case-flip { position: relative; }
+
+/* Só uma face visível e acessível por vez. */
+.case-flip[data-side="back"] > :not(.case-back) { visibility: hidden; }
+
+.case-back {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: inherit;
+  border-radius: inherit;
+  background: var(--surface);
+  visibility: hidden;
+}
+
+.case-flip[data-side="back"] .case-back { visibility: visible; }
+.case-back:focus { outline: none; }
+
+.case-back-content {
+  display: flex;
+  flex-direction: column;
+}
+
+.case-back-title {
+  margin: 0;
+  color: var(--ink);
+  font: 400 clamp(1.5rem, 2.4vw, 2rem)/1.08 var(--serif);
+}
+
+.case-back .case-compare { margin-block: 1rem 0; }
+
+.case-flip-btn {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 0.45rem;
+  min-height: 44px;
+  margin-top: 0.9rem;
+  padding: 0 0.9rem;
+  border: 1px solid var(--control-line);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--petrol-dark);
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.case-flip-btn:hover { background: var(--sage); }
+
+/* Cabeçalho das duas faces do MarIA: o botão da virada (Ver antes e depois /
+   Voltar) fica no canto superior direito, ao lado do título quando cabe. Sem espaço, wrap-reverse leva o botão para uma linha
+   própria acima do título, alinhada à direita, e o título fica inteiro. */
+.case-head {
+  display: flex;
+  flex-wrap: wrap-reverse;
+  /* Em wrap-reverse o eixo cruzado inverte: flex-end alinha ao topo. */
+  align-items: flex-end;
+  gap: 0.6rem 1rem;
+  min-width: 0;
+}
+
+.case-head > :first-child {
+  flex: 1 1 18rem;
+  min-width: 0;
+}
+
+.case-flip-corner {
+  flex: none;
+  align-self: flex-end;
+  margin: 0 0 0 auto;
+  padding-inline: 0.75rem;
+  font-size: 0.8rem;
+}
+
+/* Saída até ficar de lado (90°), troca de face, entrada do outro lado. */
+.case-flip[data-flip="out-back"] { animation: card-flip-out-back 200ms ease-in both; }
+.case-flip[data-flip="in-back"] { animation: card-flip-in-back 260ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.case-flip[data-flip="out-front"] { animation: card-flip-out-front 200ms ease-in both; }
+.case-flip[data-flip="in-front"] { animation: card-flip-in-front 260ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+@keyframes card-flip-out-back { from { rotate: y 0deg; } to { rotate: y 90deg; } }
+@keyframes card-flip-in-back { from { rotate: y -90deg; } to { rotate: y 0deg; } }
+@keyframes card-flip-out-front { from { rotate: y 0deg; } to { rotate: y -90deg; } }
+@keyframes card-flip-in-front { from { rotate: y 90deg; } to { rotate: y 0deg; } }
 
 .case-description {
   color: var(--ink-muted);
@@ -197,6 +322,7 @@
 
 .diagram-steps {
   --connector: 1.5rem;
+  position: relative;
   flex: 1;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -208,6 +334,7 @@
 
 .diagram-step {
   position: relative;
+  z-index: 1;
   display: grid;
   align-content: start;
   justify-items: start;
@@ -281,6 +408,47 @@
   animation-delay: inherit;
 }
 
+/* Um "pacote" percorre o fluxo uma vez; só aparece nos conectores, entre as etapas. */
+.diagram-steps::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  top: calc(1.35rem - 3px);
+  left: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.case-diagram[data-in-view="true"] .diagram-steps::after {
+  animation: diagram-packet 1.7s cubic-bezier(0.45, 0, 0.55, 1) 650ms both;
+}
+
+.case-diagram[data-in-view="true"] .diagram-step:last-child {
+  animation: diagram-step 320ms var(--ease) 180ms both, diagram-arrive 520ms ease 2.25s;
+}
+
+@keyframes diagram-packet {
+  from { left: 0; opacity: 0; }
+  8% { opacity: 1; }
+  92% { opacity: 1; }
+  to { left: calc(100% - 8px); opacity: 0; }
+}
+
+@keyframes diagram-packet-down {
+  from { top: 0; opacity: 0; }
+  8% { opacity: 1; }
+  92% { opacity: 1; }
+  to { top: calc(100% - 8px); opacity: 0; }
+}
+
+@keyframes diagram-arrive {
+  40% { box-shadow: inset 0 0 0 1px var(--accent), 0 0 0 4px color-mix(in srgb, var(--accent) 32%, transparent); }
+}
+
 @keyframes diagram-step {
   from { opacity: 0.55; transform: translateY(4px); }
   to { opacity: 1; transform: none; }
@@ -324,6 +492,15 @@
   .case-diagram[data-in-view="true"] .diagram-step + .diagram-step::before {
     animation-name: diagram-drop;
   }
+
+  .diagram-steps::after {
+    top: 0;
+    left: calc(0.65rem + 8px);
+  }
+
+  .case-diagram[data-in-view="true"] .diagram-steps::after {
+    animation-name: diagram-packet-down;
+  }
 }
 
 @keyframes diagram-drop {
@@ -348,6 +525,8 @@
   .featured-grid {
     grid-template-columns: minmax(0, 1fr);
   }
+
+  .lead-cases { perspective-origin: 50% 75%; }
 }
 
 @media (max-width: 380px) {

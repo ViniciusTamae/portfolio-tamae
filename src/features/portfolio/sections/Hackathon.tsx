@@ -1,7 +1,7 @@
-import photoAvaliacao from "../../assets/hackathon-avaliacao.jpg";
-import photoEquipe from "../../assets/hackathon-equipe.jpg";
-import { hackathon } from "../../data/hackathon";
-import { useLanguage } from "../../i18n/LanguageContext";
+import photoAvaliacao from "../../../assets/hackathon-avaliacao.jpg";
+import photoEquipe from "../../../assets/hackathon-equipe.jpg";
+import { hackathon } from "../../../data/hackathon";
+import { useLanguage } from "../../../i18n/LanguageContext";
 import "./Hackathon.css";
 
 export function Hackathon() {
