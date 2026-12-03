@@ -20,3 +20,8 @@
     padding: 0.75rem var(--gutter) 4.75rem;
   }
 }
+
+/* Celular: o atalho da LeticIA fica no cabeçalho, sem folga extra no rodapé. */
+@media (max-width: 700px) {
+  .site-footer-inner { padding-bottom: 0.75rem; }
+}

@@ -63,3 +63,25 @@
   /* Com número ímpar de destaques, o último ocupa a linha inteira. */
   .about-highlights div:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
+
+/* Celular: os destaques viram um índice de leitura rápida, com o número à
+   esquerda e a explicação ao lado, todos na mesma coluna. */
+@media (max-width: 700px) {
+  .about-highlights {
+    grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+    gap: 0 1rem;
+    margin-bottom: 1.75rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .about-highlights div {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: baseline;
+    padding-block: 0.65rem;
+  }
+
+  .about-highlights dt { font-size: 1.65rem; }
+  .about-highlights dd { margin: 0; }
+}

@@ -127,6 +127,45 @@
 .chat-send { background: var(--petrol); color: var(--surface); }
 .chat-send:disabled { opacity: 0.55; cursor: not-allowed; }
 
+/* Celular: o acionador é renderizado no cabeçalho, entre o tema e o menu
+   (portal para o slot de Header), e não cobre conteúdo nem ações ao rolar.
+   O painel abre logo abaixo do cabeçalho. O nome continua no rótulo acessível. */
+@media (max-width: 700px) {
+  .chat-fab {
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    min-height: 0;
+    padding: 0;
+    border-color: var(--control-line);
+    border-radius: 4px;
+    background: transparent;
+    color: var(--petrol-dark);
+    box-shadow: none;
+  }
+
+  /* Mesmo desenho dos outros botões do cabeçalho; aberto, fica marcado. */
+  .chat-fab:hover, .chat-fab[aria-expanded="true"] { background: var(--sage); }
+
+  .chat-fab span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .chat-panel {
+    position: fixed;
+    top: calc(var(--header-height) + 0.5rem);
+    right: max(0.85rem, env(safe-area-inset-right));
+    left: max(0.85rem, env(safe-area-inset-left));
+    width: auto;
+    max-height: min(540px, calc(100dvh - var(--header-height) - 1.35rem));
+  }
+}
+
 @keyframes open-chat {
   from { opacity: 0.75; transform: translateY(6px); }
   to { opacity: 1; transform: translateY(0); }

@@ -1,4 +1,4 @@
-import { type AnimationEvent, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { type AnimationEvent, type TouchEvent, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { profile } from "../../../data/profile";
 import { featuredProjects, type FeaturedProject } from "../../../data/projects";
 import { useInView } from "../hooks/useInView";
@@ -85,6 +85,20 @@ type FlipPhase = "idle" | "out" | "in";
 
 const flipFallbackMs = 600;
 
+// Deslizar para o lado no toque também vira o card (o botão continua valendo).
+// Só conta um gesto claramente horizontal e rápido, para não disputar com a rolagem.
+const swipeMinPx = 56;
+const swipeMaxMs = 700;
+// Folga entre o cabeçalho fixo e o início da face trazida para a vista.
+const revealGapPx = 12;
+
+// Posição na página sem as transformações da virada (offsetTop ignora o rotate).
+function layoutTop(element: HTMLElement) {
+  let top = 0;
+  for (let node: HTMLElement | null = element; node; node = node.offsetParent as HTMLElement | null) top += node.offsetTop;
+  return top;
+}
+
 // Virada do card MarIA: metade sai (0 → 90°), troca a face visível, metade entra.
 // Só uma face fica visível e acessível por vez; com movimento reduzido a troca é imediata.
 function useCardFlip() {
@@ -98,10 +112,14 @@ function useCardFlip() {
   const targetRef = useRef<Side>("back");
   const moveFocus = useRef(false);
   const timer = useRef<number | undefined>(undefined);
+  const byGesture = useRef(false);
+  const revealFace = useRef(false);
 
   const showSide = (next: Side) => {
     sideRef.current = next;
     moveFocus.current = true;
+    revealFace.current = byGesture.current;
+    byGesture.current = false;
     setSide(next);
   };
 
@@ -122,8 +140,9 @@ function useCardFlip() {
     }
   };
 
-  const flipTo = (target: Side) => {
+  const flipTo = (target: Side, gesture = false) => {
     if (phaseRef.current !== "idle" || sideRef.current === target) return;
+    byGesture.current = gesture;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       showSide(target);
       return;
@@ -135,6 +154,29 @@ function useCardFlip() {
   const onAnimationEnd = (event: AnimationEvent<HTMLElement>) => {
     if (event.target !== event.currentTarget || !event.animationName.startsWith("card-flip")) return;
     advance();
+  };
+
+  // Ouvintes de toque passivos: a rolagem vertical segue normal e o gesto é lido no fim.
+  const swipe = useRef<{ x: number; y: number; at: number } | null>(null);
+
+  const onTouchStart = (event: TouchEvent<HTMLElement>) => {
+    const touch = event.touches[0];
+    swipe.current = event.touches.length === 1 ? { x: touch.clientX, y: touch.clientY, at: event.timeStamp } : null;
+  };
+
+  const onTouchEnd = (event: TouchEvent<HTMLElement>) => {
+    const start = swipe.current;
+    swipe.current = null;
+    const touch = event.changedTouches[0];
+    if (!start || !touch || event.timeStamp - start.at > swipeMaxMs) return;
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    if (Math.abs(dx) < swipeMinPx || Math.abs(dx) < Math.abs(dy) * 2) return;
+    flipTo(sideRef.current === "front" ? "back" : "front", true);
+  };
+
+  const onTouchCancel = () => {
+    swipe.current = null;
   };
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
@@ -168,8 +210,25 @@ function useCardFlip() {
     };
   }, [side]);
 
+  // Virada por gesto: se o cabeçalho da nova face (título e botão) ficou fora da
+  // área visível ou sob o cabeçalho fixo, traz o início da face para a vista.
+  // Se ele já está visível, a posição fica como estava. Clique e teclado não rolam.
+  useLayoutEffect(() => {
+    if (!revealFace.current) return;
+    revealFace.current = false;
+    const card = cardRef.current;
+    const face = side === "back" ? backRef.current : card;
+    const head = face?.querySelector<HTMLElement>(":scope > .case-head, :scope > .case-back-content > .case-head");
+    if (!card || !head) return;
+    const headerBottom = document.querySelector<HTMLElement>(".site-header")?.offsetHeight ?? 0;
+    const headTop = layoutTop(head) - window.scrollY;
+    const headBottom = headTop + head.offsetHeight;
+    if (headTop >= headerBottom && headBottom <= window.innerHeight) return;
+    window.scrollTo({ top: layoutTop(card) - headerBottom - revealGapPx, behavior: "instant" as ScrollBehavior });
+  }, [side]);
+
   const flipState = phase === "idle" ? undefined : `${phase}-${targetRef.current}`;
-  return { cardRef, backRef, triggerRef, side, flipState, flipTo, onAnimationEnd };
+  return { cardRef, backRef, triggerRef, side, flipState, flipTo, onAnimationEnd, onTouchStart, onTouchEnd, onTouchCancel };
 }
 
 function ProjectCase({ project }: { project: FeaturedProject }) {
@@ -193,6 +252,9 @@ function ProjectCase({ project }: { project: FeaturedProject }) {
       data-side={isMaria ? flip.side : undefined}
       data-flip={isMaria ? flip.flipState : undefined}
       onAnimationEnd={isMaria ? flip.onAnimationEnd : undefined}
+      onTouchStart={isMaria ? flip.onTouchStart : undefined}
+      onTouchEnd={isMaria ? flip.onTouchEnd : undefined}
+      onTouchCancel={isMaria ? flip.onTouchCancel : undefined}
     >
       {isMaria ? (
         // Título e botão da virada dividem a célula de cabeçalho do subgrid.

@@ -521,12 +521,40 @@
 
 .projects-github:hover { color: var(--petrol-dark); }
 
+/* Celular: os cards ocupam a largura da tela, como folhas empilhadas, e o
+   texto ganha a largura que antes ia para margem e borda. */
 @media (max-width: 700px) {
+  /* A virada em perspectiva não pode abrir rolagem lateral. */
+  .projects { overflow-x: clip; }
+
   .featured-grid {
     grid-template-columns: minmax(0, 1fr);
+    gap: 0.85rem;
+    margin-inline: calc(-1 * var(--gutter));
+  }
+
+  .featured-card {
+    padding: 1.35rem var(--gutter) 1.5rem;
+    border-inline: 0;
+    border-radius: 0;
   }
 
   .lead-cases { perspective-origin: 50% 75%; }
+
+  .lead-cases h3 { font-size: clamp(1.9rem, 8.6vw, 2.35rem); }
+
+  /* Os números contados (321, 116) ficam do tamanho do destaque, não da legenda. */
+  .case-flow strong > [aria-hidden="true"] {
+    display: inline;
+    margin: 0;
+    color: inherit;
+    font: inherit;
+  }
+
+  .case-flow strong { font-size: clamp(1.75rem, 8.5vw, 2.2rem); }
+  .case-flow span { font-size: 0.8rem; }
+
+  .projects-subtitle { margin-top: 2.25rem; }
 }
 
 @media (max-width: 380px) {

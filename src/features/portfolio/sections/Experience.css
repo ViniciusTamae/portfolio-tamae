@@ -159,3 +159,49 @@
   .timeline-item { grid-template-columns: minmax(0, 1fr); }
   .timeline-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.1rem 0.65rem; }
 }
+
+/* Celular: cada etapa é lida de cima para baixo, junto ao trilho. Período,
+   hash e tipo formam uma linha de referência; título, lugar e descrição vêm
+   logo abaixo. A ordem visual é a mesma do código. */
+@media (max-width: 700px) {
+  .timeline-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.15rem 0.6rem;
+    padding-block: 1.15rem 1.35rem;
+  }
+
+  .timeline-meta, .timeline-content { display: contents; }
+
+  .timeline-period {
+    color: var(--petrol-dark);
+    font-size: 0.84rem;
+    font-weight: 700;
+  }
+
+  .timeline-hash { font-size: 0.7rem; }
+
+  .timeline-badge {
+    flex-basis: 100%;
+    margin: 0.1rem 0 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: 0.72rem;
+  }
+
+  [data-type="formacao"] .timeline-badge { background: none; }
+
+  .timeline-content h3,
+  .timeline-place,
+  .timeline-description { flex-basis: 100%; min-width: 0; overflow-wrap: anywhere; }
+
+  .timeline-content h3 {
+    margin-top: 0.3rem;
+    font: 400 1.55rem/1.1 var(--serif);
+  }
+
+  .timeline-place { margin-top: 0.1rem; font-size: 0.9rem; }
+  .timeline-description { margin-top: 0.35rem; }
+}

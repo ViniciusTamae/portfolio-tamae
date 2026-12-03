@@ -194,9 +194,77 @@ body:has(.menu-drawer[open]) { overflow: hidden; }
   .menu-toggle { display: grid; }
 }
 
+/* Celular: o mesmo diálogo vira uma folha que sobe da borda de baixo, perto do
+   polegar, com as seções em lista larga e a margem segura da tela. */
+@media (max-width: 700px) {
+  .menu-drawer {
+    inset: auto 0 0;
+    width: 100%;
+    height: auto;
+    max-height: min(88dvh, 100%);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    border-radius: 14px 14px 0 0;
+  }
+
+  .menu-drawer[open] { animation-name: open-sheet; }
+
+  .menu-drawer-content {
+    min-height: 0;
+    gap: 0.9rem;
+    padding: 0.9rem var(--gutter) max(1.1rem, env(safe-area-inset-bottom));
+  }
+
+  .menu-drawer-heading h2 { font-size: 2rem; }
+
+  .menu-drawer-nav a {
+    display: flex;
+    align-items: center;
+    min-height: 52px;
+    padding-block: 0.35rem;
+    color: var(--petrol-dark);
+    font: 400 1.55rem/1.1 var(--serif);
+  }
+
+  .menu-drawer-nav a[aria-current="location"] {
+    color: var(--ink);
+    font-weight: 400;
+  }
+
+  .menu-drawer .social-icons { margin-inline: -0.65rem; }
+}
+
+@keyframes open-sheet {
+  from { transform: translateY(2.5rem); opacity: 0.6; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+/* Slot do acionador da LeticIA (ChatWidget). Vazio fora do celular; com o
+   botão dentro, ele entra na fila de ações como os outros. */
+.chat-slot { display: contents; }
+
+@media (max-width: 700px) {
+  :root { --header-gap: 0.5rem; }
+  .header-actions { gap: var(--header-gap); }
+}
+
 /* Com o botão de tema, o nome por extenso só cabe a partir de ~460px. */
 @media (max-width: 460px) {
   .brand-name { display: none; }
+  .brand { min-width: 44px; }
+}
+
+/* Com a vaga da LeticIA, o nome por extenso precisa de ~520px. */
+@media (max-width: 520px) {
+  .brand-name { display: none; }
+}
+
+/* Nas telas mais estreitas, folgas menores mantêm todos os alvos com 44px. */
+@media (max-width: 380px) {
+  :root { --header-gap: 4px; }
+  .site-header-inner { gap: 4px; }
 }
 
 @media print {

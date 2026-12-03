@@ -307,6 +307,11 @@ html[data-vt="lang"]::view-transition-old(root) {
   to { --lang-r: calc(var(--theme-r, 150vmax) + 24px); }
 }
 
+/* Celular: seções mais próximas, para a coluna curta não virar uma sequência de vazios. */
+@media (max-width: 700px) {
+  .section { padding-block: 3rem; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 

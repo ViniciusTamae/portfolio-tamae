@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type RefObject } from "react";
+import { createPortal } from "react-dom";
 import { profile } from "../../data/profile";
 import { useLanguage } from "../../i18n/LanguageContext";
 import { ChatIcon, CloseIcon, MinimizeIcon, SendIcon } from "../../components/ui/icons";
+import { LETICIA_SLOT_ID, LETICIA_SLOT_QUERY } from "./launcherSlot";
 import "./ChatWidget.css";
 
 type ChatMessage = {
@@ -38,6 +40,38 @@ async function fetchAssistantReply(message: string, lang: "pt" | "en"): Promise<
   return data.reply;
 }
 
+type LauncherTarget = "inline" | "pending" | HTMLElement;
+
+// Onde o acionador aparece: no slot do cabeçalho no celular; senão, junto do
+// painel. O estado do chat fica todo aqui, então trocar de lugar não perde a
+// conversa; se o acionador estava focado, o foco acompanha a troca.
+function useLauncherTarget(launcherRef: RefObject<HTMLButtonElement>): LauncherTarget {
+  const [isMobile, setIsMobile] = useState(() => window.matchMedia(LETICIA_SLOT_QUERY).matches);
+  const [slot, setSlot] = useState<HTMLElement | null | undefined>(undefined);
+  const restoreFocus = useRef(false);
+
+  useLayoutEffect(() => {
+    setSlot(document.getElementById(LETICIA_SLOT_ID));
+    const media = window.matchMedia(LETICIA_SLOT_QUERY);
+    function sync() {
+      restoreFocus.current = document.activeElement === launcherRef.current;
+      setIsMobile(media.matches);
+    }
+    sync();
+    media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
+  }, [launcherRef]);
+
+  useLayoutEffect(() => {
+    if (!restoreFocus.current) return;
+    restoreFocus.current = false;
+    launcherRef.current?.focus({ preventScroll: true });
+  }, [isMobile, launcherRef]);
+
+  if (!isMobile || slot === null) return "inline";
+  return slot === undefined ? "pending" : slot;
+}
+
 export function ChatWidget() {
   const { lang, t } = useLanguage();
 
@@ -53,6 +87,7 @@ export function ChatWidget() {
   const inputRef = useRef<HTMLInputElement>(null);
   const launcherRef = useRef<HTMLButtonElement>(null);
   const conversation = useRef(0);
+  const launcherTarget = useLauncherTarget(launcherRef);
 
   // Se o idioma mudar e a conversa ainda estiver só na saudação inicial,
   // atualiza a saudação pro novo idioma (sem apagar uma conversa em andamento).
@@ -110,6 +145,24 @@ export function ChatWidget() {
     setIsTyping(false);
     handleMinimize();
   }
+
+  // Um único acionador por vez: no cabeçalho (portal) ou junto do painel.
+  // Eventos do portal sobem pela árvore do React, então o Esc abaixo vale para os dois.
+  const launcherButton = (
+    <button
+      type="button"
+      className="chat-fab"
+      ref={launcherRef}
+      onClick={() => (open ? handleMinimize() : setOpen(true))}
+      aria-expanded={open}
+      aria-controls={open ? "leticia-panel" : undefined}
+      aria-label={open ? t.chat.minimizeLabel : t.chat.openLabel(AI_NAME)}
+    >
+      {open ? <MinimizeIcon aria-hidden="true" /> : <ChatIcon aria-hidden="true" />}
+      <span>{AI_NAME}</span>
+    </button>
+  );
+  const launcher = launcherTarget instanceof HTMLElement ? createPortal(launcherButton, launcherTarget) : launcherButton;
 
   return (
     <div className="chat-widget" onKeyDown={(event) => {
@@ -181,18 +234,7 @@ export function ChatWidget() {
         </div>
       )}
 
-      <button
-        type="button"
-        className="chat-fab"
-        ref={launcherRef}
-        onClick={() => (open ? handleMinimize() : setOpen(true))}
-        aria-expanded={open}
-        aria-controls={open ? "leticia-panel" : undefined}
-        aria-label={open ? t.chat.minimizeLabel : t.chat.openLabel(AI_NAME)}
-      >
-        {open ? <MinimizeIcon aria-hidden="true" /> : <ChatIcon aria-hidden="true" />}
-        <span>{AI_NAME}</span>
-      </button>
+      {launcherTarget !== "pending" && launcher}
     </div>
   );
 }

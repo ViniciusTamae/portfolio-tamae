@@ -4,6 +4,7 @@ import { originOf } from "../../hooks/circularReveal";
 import { useActiveSection } from "../../hooks/useActiveSection";
 import { useTheme } from "../../hooks/useTheme";
 import { useLanguage } from "../../i18n/LanguageContext";
+import { LETICIA_SLOT_ID } from "../../features/leticia/launcherSlot";
 import { CloseIcon, GithubIcon, LinkedinIcon, MailIcon, MenuIcon, MoonIcon, SunIcon, WhatsappIcon } from "../ui/icons";
 import "./Header.css";
 
@@ -109,6 +110,8 @@ export function Header() {
             >
               {theme === "dark" ? <SunIcon aria-hidden="true" /> : <MoonIcon aria-hidden="true" />}
             </button>
+            {/* No celular, o ChatWidget coloca aqui o acionador da LeticIA. */}
+            <div id={LETICIA_SLOT_ID} className="chat-slot" />
             <button
               type="button"
               className="menu-toggle"
