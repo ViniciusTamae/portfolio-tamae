@@ -1,11 +1,14 @@
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { flushSync } from "react-dom";
+import { circularReveal, type RevealOrigin } from "../hooks/circularReveal";
 import { translations, type Lang, type Translations } from "./translations";
 
 const STORAGE_KEY = "portfolio-lang";
 
 type LanguageContextValue = {
   lang: Lang;
-  setLang: (lang: Lang) => void;
+  /** Troca o idioma; com `origin`, o conteúdo traduzido se revela em círculo a partir dali. */
+  setLang: (lang: Lang, origin?: RevealOrigin) => void;
   t: Translations;
 };
 
@@ -24,23 +27,38 @@ function getInitialLang(): Lang {
   return "pt";
 }
 
+function applyDocumentLang(lang: Lang) {
+  document.documentElement.lang = lang === "pt" ? "pt-BR" : "en";
+  document
+    .querySelector('meta[name="description"]')
+    ?.setAttribute("content", translations[lang].metaDescription);
+}
+
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>(getInitialLang);
+  // Último idioma pedido; durante a transição ele pode estar à frente do estado.
+  const targetRef = useRef<Lang>(lang);
 
   useEffect(() => {
-    document.documentElement.lang = lang === "pt" ? "pt-BR" : "en";
-    document
-      .querySelector('meta[name="description"]')
-      ?.setAttribute("content", translations[lang].metaDescription);
+    applyDocumentLang(lang);
   }, [lang]);
 
-  function setLang(next: Lang) {
-    setLangState(next);
+  function setLang(next: Lang, origin?: RevealOrigin) {
+    // Já é (ou já vai ser) o idioma pedido: não reanima.
+    if (next === targetRef.current) return;
+    targetRef.current = next;
     try {
       window.localStorage.setItem(STORAGE_KEY, next);
     } catch {
       // Sem storage disponível — a escolha só vale pra sessão atual.
     }
+
+    // Aplica sempre a escolha mais recente, mesmo vindo de uma transição já pulada.
+    circularReveal(() => {
+      const latest = targetRef.current;
+      flushSync(() => setLangState(latest));
+      applyDocumentLang(latest);
+    }, origin, { variant: "lang" });
   }
 
   const value = useMemo<LanguageContextValue>(

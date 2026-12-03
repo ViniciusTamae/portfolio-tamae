@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react";
 import { profile } from "../../data/profile";
+import { originOf } from "../../hooks/circularReveal";
 import { useActiveSection } from "../../hooks/useActiveSection";
 import { useTheme } from "../../hooks/useTheme";
 import { useLanguage } from "../../i18n/LanguageContext";
@@ -95,16 +96,13 @@ export function Header() {
 
           <div className="header-actions">
             <div className="lang-switch" role="group" aria-label="Idioma / Language">
-              <button type="button" className="lang-btn" onClick={() => setLang("pt")} aria-pressed={lang === "pt"}>PT</button>
-              <button type="button" className="lang-btn" onClick={() => setLang("en")} aria-pressed={lang === "en"}>EN</button>
+              <button type="button" className="lang-btn" onClick={(event) => setLang("pt", originOf(event.currentTarget))} aria-pressed={lang === "pt"}>PT</button>
+              <button type="button" className="lang-btn" onClick={(event) => setLang("en", originOf(event.currentTarget))} aria-pressed={lang === "en"}>EN</button>
             </div>
             <button
               type="button"
               className="theme-toggle"
-              onClick={(event) => {
-                const box = event.currentTarget.getBoundingClientRect();
-                toggleTheme({ x: box.left + box.width / 2, y: box.top + box.height / 2 });
-              }}
+              onClick={(event) => toggleTheme(originOf(event.currentTarget))}
               aria-pressed={theme === "dark"}
               aria-label={t.nav.darkTheme}
               title={t.nav.darkTheme}

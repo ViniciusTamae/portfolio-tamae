@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
+import { circularReveal, type RevealOrigin } from "./circularReveal";
 
 export type Theme = "light" | "dark";
 
@@ -25,6 +26,9 @@ export function useTheme() {
     if (typeof window === "undefined") return "light";
     return readStored() ?? (systemDark().matches ? "dark" : "light");
   });
+  // Última escolha pedida (pode estar à frente do estado durante a transição),
+  // para cliques rápidos alternarem a partir dela.
+  const targetRef = useRef<Theme>(theme);
 
   useEffect(() => {
     applyTheme(theme);
@@ -34,42 +38,31 @@ export function useTheme() {
   useEffect(() => {
     const media = systemDark();
     function followSystem(event: MediaQueryListEvent) {
-      if (!readStored()) setThemeState(event.matches ? "dark" : "light");
+      if (readStored()) return;
+      targetRef.current = event.matches ? "dark" : "light";
+      setThemeState(targetRef.current);
     }
     media.addEventListener("change", followSystem);
     return () => media.removeEventListener("change", followSystem);
   }, []);
 
   /** Troca o tema; com `origin`, a nova paleta se expande em círculo a partir dali. */
-  function toggleTheme(origin?: { x: number; y: number }) {
-    const next: Theme = theme === "dark" ? "light" : "dark";
+  function toggleTheme(origin?: RevealOrigin) {
+    const next: Theme = targetRef.current === "dark" ? "light" : "dark";
+    targetRef.current = next;
     try {
       window.localStorage.setItem(STORAGE_KEY, next);
     } catch {
       // Sem storage: a escolha vale só para esta sessão.
     }
 
+    // Aplica sempre a escolha mais recente, mesmo vindo de uma transição já pulada.
     const apply = () => {
-      flushSync(() => setThemeState(next));
-      applyTheme(next);
+      const latest = targetRef.current;
+      flushSync(() => setThemeState(latest));
+      applyTheme(latest);
     };
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!origin || reduceMotion || typeof document.startViewTransition !== "function") {
-      apply();
-      return;
-    }
-
-    const root = document.documentElement;
-    const radius = Math.hypot(
-      Math.max(origin.x, window.innerWidth - origin.x),
-      Math.max(origin.y, window.innerHeight - origin.y),
-    );
-    root.style.setProperty("--theme-x", origin.x + "px");
-    root.style.setProperty("--theme-y", origin.y + "px");
-    root.style.setProperty("--theme-r", Math.ceil(radius) + "px");
-    root.dataset.themeSwitching = "";
-    const transition = document.startViewTransition(apply);
-    transition.finished.finally(() => delete root.dataset.themeSwitching);
+    circularReveal(apply, origin, { flag: "themeSwitching" });
   }
 
   return { theme, toggleTheme };

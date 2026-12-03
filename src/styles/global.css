@@ -273,6 +273,40 @@ img {
 /* Durante a troca, as cores mudam de uma vez dentro do círculo. */
 [data-theme-switching] body { transition: none; }
 
+/* Troca de idioma: o mesmo círculo, um pouco mais lento, com uma faixa de luz
+   na frente da onda. O fundo da página não muda, então a faixa é o que torna o
+   movimento visível. Ela é o fundo do par de imagens que aparece num anel entre
+   a página nova (recortada no raio) e a antiga (mascarada logo além dele); no
+   fim o anel passa da borda da tela e some junto com a transição. */
+@property --lang-r {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+html[data-vt="lang"]::view-transition-image-pair(root) {
+  background: var(--clay);
+}
+
+html[data-vt="lang"]::view-transition-new(root) {
+  animation: lang-reveal 700ms cubic-bezier(0.4, 0, 0.2, 1) both;
+  clip-path: circle(var(--lang-r) at var(--theme-x, 50%) var(--theme-y, 0));
+}
+
+html[data-vt="lang"]::view-transition-old(root) {
+  animation: lang-reveal 700ms cubic-bezier(0.4, 0, 0.2, 1) both;
+  mask-image: radial-gradient(
+    circle at var(--theme-x, 50%) var(--theme-y, 0),
+    transparent calc(var(--lang-r) + 5px),
+    #000 calc(var(--lang-r) + 20px)
+  );
+}
+
+@keyframes lang-reveal {
+  from { --lang-r: 0px; }
+  to { --lang-r: calc(var(--theme-r, 150vmax) + 24px); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 
