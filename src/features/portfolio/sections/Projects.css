@@ -111,7 +111,15 @@
 
 .case-flow strong {
   display: block;
-  font: 400 clamp(1.65rem, 3.65vw, 2.6rem)/1 var(--serif);
+  font: 400 clamp(1.65rem, 4.6vw, 3.4rem)/1 var(--serif);
+}
+
+/* Os números contados (321, 116) ficam do tamanho do destaque, não da legenda. */
+.case-flow strong > [aria-hidden="true"] {
+  display: inline;
+  margin: 0;
+  color: inherit;
+  font: inherit;
 }
 
 .case-flow span {
@@ -177,12 +185,180 @@
 
 /* Card do MarIA com verso (comparador Antes/Depois). A virada gira o próprio
    card em 3D; a perspectiva vem da grade e mira a coluna do MarIA (direita). */
-.lead-cases {
-  perspective: 2200px;
-  perspective-origin: 75% 50%;
-}
+.lead-cases { perspective: 2200px; }
 
 .case-flip { position: relative; }
+
+/* Par de cases principais, num padrão só: cabeçalho, evidência e texto, nessa
+   ordem e com as mesmas margens. Até 1199px os dois ficam empilhados, com a
+   mesma largura e a altura do conteúdo: em duas colunas mais estreitas o texto
+   do MarIA ficaria com o dobro da altura do da Funcional. */
+.lead-cases {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  perspective-origin: 50% 75%;
+}
+
+.lead-cases .featured-card {
+  --card-rows: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.lead-cases .case-body { max-width: 72ch; }
+
+/* Seta entre as etapas do fluxo da Funcional: só aparece lado a lado. */
+.case-flow .case-flow-arrow { display: none; }
+
+/* Lado a lado, os dois têm a mesma largura e altura. A evidência da Funcional
+   ocupa a área que no MarIA vai para a capa e o custo: as três etapas (321
+   telas → 116 testes → comparação de PHP) viram um fluxo vertical, com os
+   números em destaque e setas que acompanham a altura do par. O texto dos dois
+   cards termina na base. */
+@media (min-width: 1200px) {
+  .lead-cases {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    perspective-origin: 75% 50%;
+  }
+
+  /* Faixa de título comum: duas linhas nos dois cards, para as evidências
+     começarem na mesma altura também quando um título cabe em uma linha. */
+  .lead-cases h3 { min-height: 2.08em; }
+
+  .lead-cases .case-evidence[data-kind="flow"] { flex: 1 1 auto; }
+
+  .lead-cases .case-evidence[data-kind="flow"] .case-flow {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .lead-cases .case-evidence[data-kind="flow"] .case-flow li {
+    flex: 1 1 auto;
+    display: grid;
+    grid-template-columns: 7rem minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: 1.1rem;
+    padding-top: 0.7rem;
+  }
+
+  .lead-cases .case-evidence[data-kind="flow"] .case-flow li:last-child { flex: none; }
+
+  .lead-cases .case-evidence[data-kind="flow"] .case-flow strong {
+    font-size: 4.6rem;
+    line-height: 0.95;
+  }
+
+  .lead-cases .case-evidence[data-kind="flow"] .case-flow li > span:not(.case-flow-arrow) {
+    margin: 0;
+    font-size: 0.95rem;
+  }
+
+  .lead-cases .case-evidence[data-kind="flow"] .case-flow-arrow {
+    display: block;
+    grid-column: 1;
+    justify-self: center;
+    align-self: stretch;
+    width: 12px;
+    min-height: 1.5rem;
+    margin: 0.5rem 0 0.45rem;
+    background: var(--petrol);
+    clip-path: polygon(5px 0, 7px 0, 7px calc(100% - 7px), 12px calc(100% - 7px), 6px 100%, 0 calc(100% - 7px), 5px calc(100% - 7px));
+  }
+
+  /* Com o rastreamento técnico aberto, só o MarIA cresce: a Funcional volta à
+     altura do próprio conteúdo em vez de alongar as setas. */
+  .lead-cases:has(.agent-trace[open]) > .featured-card:not(.case-flip) { align-self: start; }
+}
+
+/* Capa da frente do MarIA, no espírito dos cartões com recorte: a prévia
+   parada do fluxo "Depois" e duas etiquetas na cor do card, que "mordem" os
+   cantos da capa com curvas côncavas. Nada depende de hover. */
+.case-cover {
+  --cut: 12px;
+  --accent: var(--petrol);
+  position: relative;
+  margin: 1.1rem 0 0;
+  padding: 2.6rem clamp(0.8rem, 2vw, 1.15rem) 2.75rem;
+  border-radius: 6px;
+  background-color: var(--sage);
+  background-image: radial-gradient(color-mix(in srgb, var(--petrol) 24%, transparent) 1px, transparent 1.5px);
+  background-size: 16px 16px;
+  background-position: 8px 8px;
+}
+
+.case-cover .compare-flow {
+  --connector: clamp(0.75rem, 3.4vw, 2rem);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1fr);
+  margin: 0;
+}
+
+.case-cover .compare-node {
+  min-height: 3.6rem;
+  padding: 0.5rem 0.25rem;
+  font-size: 0.76rem;
+}
+
+.case-cover .compare-broker { box-shadow: inset 0 0 0 1px var(--accent), 0 6px 18px color-mix(in srgb, var(--petrol) 16%, transparent); }
+
+.case-cover-pin,
+.case-cover-label {
+  position: absolute;
+  z-index: 1;
+  background: var(--surface);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.case-cover-pin::before,
+.case-cover-pin::after,
+.case-cover-label::before,
+.case-cover-label::after {
+  content: "";
+  position: absolute;
+  width: var(--cut);
+  height: var(--cut);
+}
+
+/* Canto superior direito: observação de que é um esquema ilustrativo. */
+.case-cover-pin {
+  top: 0;
+  right: 0;
+  padding: 0.15rem 0.1rem 0.55rem 0.85rem;
+  border-bottom-left-radius: var(--cut);
+  color: var(--ink-muted);
+}
+
+.case-cover-pin::before,
+.case-cover-pin::after {
+  background: radial-gradient(circle at 0 100%, transparent calc(var(--cut) - 0.5px), var(--surface) var(--cut));
+}
+
+.case-cover-pin::before { top: 0; right: 100%; }
+.case-cover-pin::after { top: 100%; right: 0; }
+
+/* Canto inferior esquerdo: o estado mostrado na prévia ("Depois"). */
+.case-cover-label {
+  bottom: 0;
+  left: 0;
+  padding: 0.6rem 0.9rem 0.1rem 0.1rem;
+  border-top-right-radius: var(--cut);
+  color: var(--petrol-dark);
+}
+
+.case-cover-label::before,
+.case-cover-label::after {
+  background: radial-gradient(circle at 100% 0, transparent calc(var(--cut) - 0.5px), var(--surface) var(--cut));
+}
+
+.case-cover-label::before { bottom: 100%; left: 0; }
+.case-cover-label::after { bottom: 0; left: 100%; }
 
 /* Só uma face visível e acessível por vez. */
 .case-flip[data-side="back"] > :not(.case-back) { visibility: hidden; }
@@ -542,14 +718,6 @@
   .lead-cases { perspective-origin: 50% 75%; }
 
   .lead-cases h3 { font-size: clamp(1.9rem, 8.6vw, 2.35rem); }
-
-  /* Os números contados (321, 116) ficam do tamanho do destaque, não da legenda. */
-  .case-flow strong > [aria-hidden="true"] {
-    display: inline;
-    margin: 0;
-    color: inherit;
-    font: inherit;
-  }
 
   .case-flow strong { font-size: clamp(1.75rem, 8.5vw, 2.2rem); }
   .case-flow span { font-size: 0.8rem; }

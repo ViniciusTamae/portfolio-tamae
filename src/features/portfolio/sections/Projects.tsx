@@ -5,7 +5,7 @@ import { useInView } from "../hooks/useInView";
 import { useLanguage } from "../../../i18n/LanguageContext";
 import { AgentTrace } from "../components/AgentTrace";
 import { CountUp } from "../components/CountUp";
-import { TransportCompare } from "../components/TransportCompare";
+import { TransportAfterFlow, TransportCompare } from "../components/TransportCompare";
 import { ExternalLinkIcon, GithubIcon } from "../../../components/ui/icons";
 import "./Projects.css";
 
@@ -24,12 +24,12 @@ function CaseEvidence({ kind }: { kind: "flow" | "cost" }) {
   };
 
   return (
-    <figure ref={ref} className="case-evidence" data-in-view={inView}>
+    <figure ref={ref} className="case-evidence" data-kind={kind} data-in-view={inView}>
       <figcaption>{kind === "flow" ? flow.title : cost.title}</figcaption>
       {kind === "flow" ? (
         <ol className="case-flow" role="list">
-          <li><strong><CountUp from={0} to={321} finalText="321" format={integer} start={inView} /></strong>{" "}<span>{flow.screens}</span></li>
-          <li><strong><CountUp from={0} to={116} finalText="116" format={integer} start={inView} /></strong>{" "}<span>{flow.tests}</span></li>
+          <li><strong><CountUp from={0} to={321} finalText="321" format={integer} start={inView} /></strong>{" "}<span>{flow.screens}</span><span className="case-flow-arrow" aria-hidden="true" /></li>
+          <li><strong><CountUp from={0} to={116} finalText="116" format={integer} start={inView} /></strong>{" "}<span>{flow.tests}</span><span className="case-flow-arrow" aria-hidden="true" /></li>
           <li><strong>PHP</strong>{" "}<span>{flow.comparison}</span></li>
         </ol>
       ) : (
@@ -44,6 +44,20 @@ function CaseEvidence({ kind }: { kind: "flow" | "cost" }) {
           </div>
         </dl>
       )}
+    </figure>
+  );
+}
+
+// Capa da frente do MarIA: prévia parada do fluxo "Depois", com etiquetas
+// recortadas nos cantos (a cor do card "morde" a capa). Tudo visível sem hover.
+function CaseCover() {
+  const { t } = useLanguage();
+
+  return (
+    <figure className="case-cover">
+      <span className="case-cover-pin">{t.projects.transport.note}</span>
+      <TransportAfterFlow />
+      <figcaption className="case-cover-label">{t.projects.cost.after}</figcaption>
     </figure>
   );
 }
@@ -217,8 +231,7 @@ function useCardFlip() {
     if (!revealFace.current) return;
     revealFace.current = false;
     const card = cardRef.current;
-    const face = side === "back" ? backRef.current : card;
-    const head = face?.querySelector<HTMLElement>(":scope > .case-head, :scope > .case-back-content > .case-head");
+    const head = side === "back" ? backRef.current?.querySelector<HTMLElement>(".case-head") : triggerRef.current?.closest<HTMLElement>(".case-head");
     if (!card || !head) return;
     const headerBottom = document.querySelector<HTMLElement>(".site-header")?.offsetHeight ?? 0;
     const headTop = layoutTop(head) - window.scrollY;
@@ -257,7 +270,8 @@ function ProjectCase({ project }: { project: FeaturedProject }) {
       onTouchCancel={isMaria ? flip.onTouchCancel : undefined}
     >
       {isMaria ? (
-        // Título e botão da virada dividem a célula de cabeçalho do subgrid.
+        // Título e botão da virada ficam juntos no topo, na mesma posição do
+        // cabeçalho do verso: virar pelo botão deixa "Voltar" onde ele estava.
         <div className="case-head">
           <Heading>{copy.name}</Heading>
           <button ref={flip.triggerRef} type="button" className="case-flip-btn case-flip-corner" onClick={() => flip.flipTo("back")}>
@@ -268,6 +282,7 @@ function ProjectCase({ project }: { project: FeaturedProject }) {
       ) : (
         <Heading>{copy.name}</Heading>
       )}
+      {isMaria && <CaseCover />}
       {isFlow && <CaseEvidence kind="flow" />}
       {isMaria && <CaseEvidence kind="cost" />}
       {hasDiagram && <CaseDiagram id={project.id as DiagramId} />}

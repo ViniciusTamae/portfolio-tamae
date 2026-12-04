@@ -5,6 +5,24 @@ import "./TransportCompare.css";
 type Mode = "before" | "after";
 const modes: Mode[] = ["before", "after"];
 
+// Fluxo "Depois" (Sistema A → RabbitMQ → Sistema B) com as mesmas peças do
+// comparador. É usado parado na capa do card do MarIA.
+export function TransportAfterFlow() {
+  const { t } = useLanguage();
+  const copy = t.projects.transport;
+
+  return (
+    <ol className="compare-flow" role="list">
+      <li className="compare-node">{copy.systemA}</li>
+      <li className="compare-node compare-broker">
+        <strong>RabbitMQ</strong>
+        <span>{copy.after.broker}</span>
+      </li>
+      <li className="compare-node">{copy.systemB}</li>
+    </ol>
+  );
+}
+
 // Comparador Antes/Depois da comunicação entre sistemas do MarIA.
 // Só anima depois que a pessoa troca o estado; a primeira renderização é estática.
 export function TransportCompare() {

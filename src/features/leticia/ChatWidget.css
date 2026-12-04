@@ -104,6 +104,37 @@
   font-weight: 700;
 }
 
+/* Bolha de espera: uma linha com o ícone do chat, o nome e o texto. O ícone
+   pulsa duas vezes na cor de destaque e para; com movimento reduzido, a regra
+   global desliga a animação e ele já começa parado. */
+.chat-thinking {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.75rem 0.35rem 0.5rem;
+  border-radius: 999px;
+}
+
+.chat-thinking .chat-speaker { display: inline; }
+
+.chat-thinking-icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--clay);
+  animation: leticia-thinking 1.1s ease-in-out 2;
+}
+
+.chat-thinking-text {
+  color: var(--ink-muted);
+  font-size: 0.8rem;
+}
+
+@keyframes leticia-thinking {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.16); opacity: 0.55; }
+}
+
 .chat-input-row {
   display: flex;
   gap: 0.4rem;

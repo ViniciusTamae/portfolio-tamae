@@ -204,10 +204,13 @@ export function ChatWidget() {
                 {message.text}
               </div>
             ))}
+            {/* Espera da resposta: bolha compacta do lado da LeticIA. Entra no log
+                (anunciado uma vez) e dá lugar à resposta ou à contingência. */}
             {isTyping && (
-              <div className="chat-bubble chat-bubble-assistant">
+              <div className="chat-bubble chat-bubble-assistant chat-thinking">
+                <ChatIcon className="chat-thinking-icon" aria-hidden="true" />
                 <span className="chat-speaker">{AI_NAME}</span>
-                {t.chat.typingLabel}
+                <span className="chat-thinking-text">{t.chat.typingLabel}</span>
               </div>
             )}
           </div>
