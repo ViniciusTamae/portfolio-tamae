@@ -200,6 +200,13 @@ export const translations = {
           name: "Skill de Teste de Fluxo — Produto Legado",
           description:
             "Skill criada com Claude Code na Funcional que percorreu e mapeou 321 telas de um produto com mais de 20 anos, gerou 116 testes e2e declarativos e comparou o comportamento entre versões de PHP. O estudo virou a base para o refinamento dos tickets de migração do time.",
+          // Mesma descrição, reorganizada para o card (a LeticIA lê a descrição inteira acima).
+          card: {
+            context: "Produto com mais de 20 anos",
+            lead: "Skill criada com Claude Code na Funcional que percorreu e mapeou 321 telas do produto legado, gerou 116 testes e2e declarativos e comparou o comportamento entre versões de PHP.",
+            resultLabel: "Resultado",
+            result: "O estudo virou a base para o refinamento dos tickets de migração do time.",
+          },
         },
         "whatsapp-ai": {
           name: "Atendimento IA via WhatsApp",
@@ -442,6 +449,12 @@ export const translations = {
           name: "Flow-Testing Skill — Legacy Product",
           description:
             "Skill built with Claude Code at Funcional that crawled and mapped 321 screens of a 20+-year-old product, generated 116 declarative e2e tests and compared behavior across PHP versions. The study became the basis for refining the team's migration tickets.",
+          card: {
+            context: "20+-year-old product",
+            lead: "Skill built with Claude Code at Funcional that crawled and mapped 321 screens of the legacy product, generated 116 declarative e2e tests and compared behavior across PHP versions.",
+            resultLabel: "Outcome",
+            result: "The study became the basis for refining the team's migration tickets.",
+          },
         },
         "whatsapp-ai": {
           name: "AI-powered WhatsApp Support",

@@ -13,7 +13,7 @@ const leadCaseIds = ["legacy-flow-testing", "projeto-maria"];
 const leadCases = featuredProjects.filter((project) => leadCaseIds.includes(project.id));
 const otherCases = featuredProjects.filter((project) => !leadCaseIds.includes(project.id));
 
-function CaseEvidence({ kind }: { kind: "flow" | "cost" }) {
+function CaseEvidence({ kind, context }: { kind: "flow" | "cost"; context?: string }) {
   const { lang, t } = useLanguage();
   const [ref, inView] = useInView<HTMLElement>();
   const { flow, cost } = t.projects;
@@ -25,12 +25,15 @@ function CaseEvidence({ kind }: { kind: "flow" | "cost" }) {
 
   return (
     <figure ref={ref} className="case-evidence" data-kind={kind} data-in-view={inView}>
-      <figcaption>{kind === "flow" ? flow.title : cost.title}</figcaption>
+      <figcaption>
+        {kind === "flow" ? flow.title : cost.title}
+        {context && <span className="case-evidence-context">{context}</span>}
+      </figcaption>
       {kind === "flow" ? (
         <ol className="case-flow" role="list">
-          <li><strong><CountUp from={0} to={321} finalText="321" format={integer} start={inView} /></strong>{" "}<span>{flow.screens}</span><span className="case-flow-arrow" aria-hidden="true" /></li>
-          <li><strong><CountUp from={0} to={116} finalText="116" format={integer} start={inView} /></strong>{" "}<span>{flow.tests}</span><span className="case-flow-arrow" aria-hidden="true" /></li>
-          <li><strong>PHP</strong>{" "}<span>{flow.comparison}</span></li>
+          <li className="case-flow-metric"><strong><CountUp from={0} to={321} finalText="321" format={integer} start={inView} /></strong>{" "}<span>{flow.screens}</span></li>
+          <li className="case-flow-metric"><strong><CountUp from={0} to={116} finalText="116" format={integer} start={inView} /></strong>{" "}<span>{flow.tests}</span></li>
+          <li className="case-flow-compare"><strong>PHP</strong>{" "}<span>{flow.comparison}</span></li>
         </ol>
       ) : (
         <dl className="case-cost">
@@ -255,6 +258,8 @@ function ProjectCase({ project }: { project: FeaturedProject }) {
   const flip = useCardFlip();
   const backTitleId = useId();
   const transport = t.projects.transport;
+  // Funcional: a mesma descrição dividida em contexto, texto e resultado.
+  const cardCopy = "card" in copy ? copy.card : undefined;
 
   return (
     <article
@@ -283,11 +288,17 @@ function ProjectCase({ project }: { project: FeaturedProject }) {
         <Heading>{copy.name}</Heading>
       )}
       {isMaria && <CaseCover />}
-      {isFlow && <CaseEvidence kind="flow" />}
+      {isFlow && <CaseEvidence kind="flow" context={cardCopy?.context} />}
       {isMaria && <CaseEvidence kind="cost" />}
       {hasDiagram && <CaseDiagram id={project.id as DiagramId} />}
       <div className="case-body">
-        <p className="case-description">{copy.description}</p>
+        <p className="case-description">{cardCopy ? cardCopy.lead : copy.description}</p>
+        {cardCopy && (
+          <p className="case-result">
+            <strong>{cardCopy.resultLabel}</strong>{" "}
+            {cardCopy.result}
+          </p>
+        )}
         <ul className="featured-stack" role="list">
           {project.stack.map((tech) => (
             <li key={tech} className="tag">{stackLabels[tech] ?? tech}</li>

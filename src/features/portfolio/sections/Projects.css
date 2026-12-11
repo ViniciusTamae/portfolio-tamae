@@ -77,10 +77,13 @@
   font-weight: 700;
 }
 
+/* Evidência da Funcional: 321 e 116 lado a lado como os dois destaques, cada
+   número com o rótulo logo abaixo; a comparação entre versões de PHP fecha o
+   quadro numa faixa compacta. */
 .case-flow {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.65rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 1.25rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -89,15 +92,16 @@
 .case-flow li {
   position: relative;
   min-width: 0;
-  padding-top: 0.45rem;
-  border-top: 1px solid currentColor;
 }
 
+/* Marca curta em petróleo no topo de cada item (cresce ao entrar na tela). */
 .case-flow li::before {
   content: "";
   position: absolute;
-  inset: -1px 0 auto;
-  height: 2px;
+  top: 0;
+  left: 0;
+  width: 2.25rem;
+  height: 3px;
   background: var(--petrol);
 }
 
@@ -109,9 +113,16 @@
 .case-evidence[data-in-view="true"] .case-flow li:nth-child(2)::before { animation-delay: 110ms; }
 .case-evidence[data-in-view="true"] .case-flow li:nth-child(3)::before { animation-delay: 220ms; }
 
+.case-flow-metric {
+  padding-top: 0.7rem;
+  border-top: 1px solid color-mix(in srgb, var(--petrol) 30%, transparent);
+}
+
+.case-flow li::before { top: -2px; }
+
 .case-flow strong {
   display: block;
-  font: 400 clamp(1.65rem, 4.6vw, 3.4rem)/1 var(--serif);
+  font: 400 clamp(2.6rem, 5vw, 3.5rem)/0.95 var(--serif);
 }
 
 /* Os números contados (321, 116) ficam do tamanho do destaque, não da legenda. */
@@ -122,12 +133,60 @@
   font: inherit;
 }
 
-.case-flow span {
+.case-flow li > span {
   display: block;
-  margin-top: 0.25rem;
+  margin-top: 0.4rem;
   color: var(--ink);
-  font-size: 0.79rem;
+  font-size: 0.85rem;
   line-height: 1.3;
+}
+
+/* Faixa do PHP: mesmo peso de bloco que os números, numa linha só. */
+.case-flow-compare {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.8rem;
+  padding: 0.75rem 0.9rem 0.7rem;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--surface) 62%, transparent);
+}
+
+.case-flow-compare::before { left: 0.9rem; top: 0; }
+
+.case-flow .case-flow-compare strong { font-size: 2.1rem; }
+
+.case-flow-compare span { margin: 0; }
+
+/* Contexto do produto, logo abaixo da legenda do quadro. */
+.case-evidence-context {
+  display: block;
+  margin-top: 0.15rem;
+  color: var(--ink-muted);
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+/* Consequência do estudo, destacada abaixo do texto e perto das tags. */
+.case-result {
+  margin: 0.95rem 0 0;
+  padding: 0.7rem 0.9rem 0.75rem;
+  border-left: 3px solid var(--petrol);
+  border-radius: 0 4px 4px 0;
+  background: color-mix(in srgb, var(--sage) 70%, transparent);
+  color: var(--ink);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.case-result strong {
+  display: block;
+  margin-bottom: 0.15rem;
+  color: var(--petrol-dark);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .case-cost {
@@ -207,14 +266,10 @@
 
 .lead-cases .case-body { max-width: 72ch; }
 
-/* Seta entre as etapas do fluxo da Funcional: só aparece lado a lado. */
-.case-flow .case-flow-arrow { display: none; }
-
-/* Lado a lado, os dois têm a mesma largura e altura. A evidência da Funcional
-   ocupa a área que no MarIA vai para a capa e o custo: as três etapas (321
-   telas → 116 testes → comparação de PHP) viram um fluxo vertical, com os
-   números em destaque e setas que acompanham a altura do par. O texto dos dois
-   cards termina na base. */
+/* Lado a lado, os dois têm a mesma largura e altura. Na Funcional, os dois
+   destaques (321 e 116) ocupam a altura que no MarIA vai para a capa e o custo,
+   com número e rótulo juntos na base de cada um; o texto dos dois cards
+   termina na base. */
 @media (min-width: 1200px) {
   .lead-cases {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -226,51 +281,36 @@
      começarem na mesma altura também quando um título cabe em uma linha. */
   .lead-cases h3 { min-height: 2.08em; }
 
-  .lead-cases .case-evidence[data-kind="flow"] { flex: 1 1 auto; }
+  /* Funcional em dois níveis: no topo, legenda, contexto e números; embaixo,
+     texto, resultado e tags. A altura que falta para igualar o MarIA se
+     reparte por igual entre o quadro e o bloco de texto, e dentro de cada um
+     entre os grupos, sem formar um vão único. */
+  .lead-cases .case-evidence[data-kind="flow"] { flex: 2 1 auto; }
 
   .lead-cases .case-evidence[data-kind="flow"] .case-flow {
     flex: 1 1 auto;
+    grid-template-rows: auto auto;
+    align-content: space-evenly;
+    row-gap: 0.9rem;
+    margin-top: 0.9rem;
+  }
+
+  /* Resultado e tags ficam juntos na base; o respiro do bloco de texto fica
+     entre a descrição e o resultado. */
+  .lead-cases .featured-card:not(.case-flip) .case-body {
+    flex: 1 1 auto;
     display: flex;
     flex-direction: column;
-    gap: 0;
   }
 
-  .lead-cases .case-evidence[data-kind="flow"] .case-flow li {
-    flex: 1 1 auto;
-    display: grid;
-    grid-template-columns: 7rem minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr);
-    align-items: center;
-    column-gap: 1.1rem;
-    padding-top: 0.7rem;
-  }
+  .lead-cases .featured-card:not(.case-flip) .case-description { margin-bottom: 0.95rem; }
+  .lead-cases .featured-card:not(.case-flip) .case-result { margin-top: auto; }
 
-  .lead-cases .case-evidence[data-kind="flow"] .case-flow li:last-child { flex: none; }
-
-  .lead-cases .case-evidence[data-kind="flow"] .case-flow strong {
-    font-size: 4.6rem;
-    line-height: 0.95;
-  }
-
-  .lead-cases .case-evidence[data-kind="flow"] .case-flow li > span:not(.case-flow-arrow) {
-    margin: 0;
-    font-size: 0.95rem;
-  }
-
-  .lead-cases .case-evidence[data-kind="flow"] .case-flow-arrow {
-    display: block;
-    grid-column: 1;
-    justify-self: center;
-    align-self: stretch;
-    width: 12px;
-    min-height: 1.5rem;
-    margin: 0.5rem 0 0.45rem;
-    background: var(--petrol);
-    clip-path: polygon(5px 0, 7px 0, 7px calc(100% - 7px), 12px calc(100% - 7px), 6px 100%, 0 calc(100% - 7px), 5px calc(100% - 7px));
-  }
+  .lead-cases .case-evidence[data-kind="flow"] .case-flow-metric strong { font-size: clamp(5rem, 6vw, 6.4rem); line-height: 0.9; }
+  .lead-cases .case-evidence[data-kind="flow"] .case-flow-metric > span { font-size: 0.95rem; }
 
   /* Com o rastreamento técnico aberto, só o MarIA cresce: a Funcional volta à
-     altura do próprio conteúdo em vez de alongar as setas. */
+     altura do próprio conteúdo em vez de esticar o quadro. */
   .lead-cases:has(.agent-trace[open]) > .featured-card:not(.case-flip) { align-self: start; }
 }
 
@@ -719,13 +759,13 @@
 
   .lead-cases h3 { font-size: clamp(1.9rem, 8.6vw, 2.35rem); }
 
-  .case-flow strong { font-size: clamp(1.75rem, 8.5vw, 2.2rem); }
-  .case-flow span { font-size: 0.8rem; }
+  .case-flow strong { font-size: clamp(2.4rem, 11vw, 3rem); }
+  .case-flow li > span { font-size: 0.82rem; }
 
   .projects-subtitle { margin-top: 2.25rem; }
 }
 
 @media (max-width: 380px) {
   .case-flow li { overflow-wrap: normal; }
-  .case-flow span { overflow-wrap: anywhere; }
+  .case-flow li > span { overflow-wrap: anywhere; }
 }
