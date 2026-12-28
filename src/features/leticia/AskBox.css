@@ -1,0 +1,29 @@
+.ask-box {
+  margin-top: 2rem;
+  max-width: 560px;
+}
+
+.ask-answer {
+  border-left: 2px solid var(--accent-text);
+  padding: 0.15rem 0 0.15rem 1rem;
+  margin-top: 0.8rem;
+}
+
+.ask-answer .ask-question {
+  font-weight: 600;
+}
+
+.ask-answer .ask-reply {
+  margin: 0.3rem 0 0.4rem;
+}
+
+@media (max-width: 899px) {
+  .ask-box {
+    max-width: none;
+  }
+}
+
+.ask-reply {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}

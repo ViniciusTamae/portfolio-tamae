@@ -1,23 +1,26 @@
 import { Analytics } from "@vercel/analytics/react";
-import { Header } from "../components/layout/Header";
+import { useRef } from "react";
 import { Footer } from "../components/layout/Footer";
-import { Hero } from "../features/portfolio/sections/Hero";
+import { Header } from "../components/layout/Header";
+import { ChatWidget } from "../features/leticia/ChatWidget";
+import { LeticiaProvider } from "../features/leticia/LeticiaContext";
+import { useScrollRefresh } from "../features/portfolio/hooks/useMotion";
 import { About } from "../features/portfolio/sections/About";
-import { Skills } from "../features/portfolio/sections/Skills";
+import { Contact } from "../features/portfolio/sections/Contact";
 import { Experience } from "../features/portfolio/sections/Experience";
 import { Hackathon } from "../features/portfolio/sections/Hackathon";
+import { Hero } from "../features/portfolio/sections/Hero";
 import { Projects } from "../features/portfolio/sections/Projects";
-import { Contact } from "../features/portfolio/sections/Contact";
-import { ChatWidget } from "../features/leticia/ChatWidget";
-import { useScrollReveal } from "../features/portfolio/hooks/useScrollReveal";
+import { Skills } from "../features/portfolio/sections/Skills";
 
 function App() {
-  useScrollReveal();
+  const mainRef = useRef<HTMLElement>(null);
+  useScrollRefresh(mainRef);
 
   return (
-    <>
+    <LeticiaProvider>
       <Header />
-      <main id="main-content" tabIndex={-1}>
+      <main id="main-content" tabIndex={-1} ref={mainRef}>
         <Hero />
         <About />
         <Projects />
@@ -29,7 +32,7 @@ function App() {
       <Footer />
       <ChatWidget />
       <Analytics />
-    </>
+    </LeticiaProvider>
   );
 }
 

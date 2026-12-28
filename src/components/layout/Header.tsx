@@ -1,67 +1,52 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { profile } from "../../data/profile";
 import { originOf } from "../../hooks/circularReveal";
 import { useActiveSection } from "../../hooks/useActiveSection";
 import { useTheme } from "../../hooks/useTheme";
 import { useLanguage } from "../../i18n/LanguageContext";
-import { LETICIA_SLOT_ID } from "../../features/leticia/launcherSlot";
-import { CloseIcon, GithubIcon, LinkedinIcon, MailIcon, MenuIcon, MoonIcon, SunIcon, WhatsappIcon } from "../ui/icons";
+import type { Lang } from "../../i18n/translations";
+import { CloseIcon, MenuIcon, ThemeIcon } from "../ui/icons";
 import "./Header.css";
+
+const sections = ["sobre", "projetos", "experiencia", "skills", "hackathon", "contato"] as const;
+
+const languages: { id: Lang; tag: string; name: string }[] = [
+  { id: "pt", tag: "pt-BR", name: "Português" },
+  { id: "en", tag: "en", name: "English" },
+];
 
 export function Header() {
   const { lang, setLang, t } = useLanguage();
   const { theme, toggleTheme } = useTheme();
+  const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const brandRef = useRef<HTMLAnchorElement>(null);
   const menuRef = useRef<HTMLDialogElement>(null);
-  const closeRef = useRef<HTMLButtonElement>(null);
-
-  const navItems = [
-    { href: "#sobre", label: t.nav.sobre },
-    { href: "#projetos", label: t.nav.projetos },
-    { href: "#experiencia", label: t.nav.experiencia },
-    { href: "#skills", label: t.nav.skills },
-    { href: "#hackathon", label: t.nav.hackathon },
-    { href: "#contato", label: t.nav.contato },
-  ];
-
-  const activeSection = useActiveSection(navItems.map((item) => item.href.slice(1)));
-  const navRef = useRef<HTMLElement>(null);
-  const [indicator, setIndicator] = useState<{ left: number; width: number } | null>(null);
-
-  // Posiciona o sublinhado deslizante sob o link da seção atual.
-  useLayoutEffect(() => {
-    function place() {
-      const link = activeSection
-        ? navRef.current?.querySelector<HTMLAnchorElement>(`a[href="#${activeSection}"]`)
-        : null;
-      setIndicator(link && link.offsetWidth ? { left: link.offsetLeft, width: link.offsetWidth } : null);
-    }
-    place();
-    window.addEventListener("resize", place);
-    return () => window.removeEventListener("resize", place);
-  }, [activeSection, lang]);
+  const menuToggleRef = useRef<HTMLButtonElement>(null);
+  const activeSection = useActiveSection(sections);
 
   useEffect(() => {
-    const desktop = window.matchMedia("(min-width: 881px)");
+    const update = () => setScrolled(window.scrollY > 8);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, []);
 
+  // O menu só existe até 1080 px; ao alargar a janela, ele sai e o foco volta para o cabeçalho.
+  useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 1081px)");
     function closeOnDesktop(event: MediaQueryListEvent) {
-      if (event.matches && menuRef.current?.open) {
-        menuRef.current.close();
-        brandRef.current?.focus();
-      }
+      if (!event.matches || !menuRef.current?.open) return;
+      menuRef.current.close();
+      brandRef.current?.focus({ preventScroll: true });
     }
-
     desktop.addEventListener("change", closeOnDesktop);
     return () => desktop.removeEventListener("change", closeOnDesktop);
   }, []);
 
   function openMenu() {
-    const menu = menuRef.current;
-    if (!menu || menu.open) return;
-    menu.showModal();
+    menuRef.current?.showModal();
     setMenuOpen(true);
-    closeRef.current?.focus();
   }
 
   function followMenuLink(event: MouseEvent<HTMLAnchorElement>) {
@@ -71,57 +56,62 @@ export function Header() {
     section?.focus({ preventScroll: true });
   }
 
+  function chooseLanguage(event: MouseEvent<HTMLButtonElement>, next: Lang) {
+    setLang(next, originOf(event.currentTarget), () => {
+      if (!menuRef.current?.open) return;
+      menuRef.current.close();
+      menuToggleRef.current?.focus({ preventScroll: true });
+    });
+  }
+
+  const languageButtons = languages.map(({ id, tag, name }) => (
+    <button
+      key={id}
+      type="button"
+      data-lang={id}
+      lang={tag}
+      aria-label={`${id.toUpperCase()}, ${name}`}
+      aria-pressed={lang === id}
+      onClick={(event) => chooseLanguage(event, id)}
+    >
+      {id.toUpperCase()}
+    </button>
+  ));
+
   return (
     <>
-      <a href="#main-content" className="skip-link btn btn-primary">{t.nav.skip}</a>
-      <header className="site-header">
-        <div className="site-header-inner">
-          <a href="#topo" className="brand" ref={brandRef} aria-label={profile.name}>
-            <span className="brand-mark" aria-hidden="true">VT</span>
-            <span className="brand-name">{profile.name}</span>
-          </a>
-
-          <nav className="nav" aria-label={t.nav.main} ref={navRef}>
-            {navItems.map((item) => (
-              <a key={item.href} href={item.href} aria-current={activeSection === item.href.slice(1) ? "location" : undefined}>
-                {item.label}
+      <a href="#main-content" className="skip-link">{t.nav.skip}</a>
+      <header className={"site-header" + (scrolled ? " is-scrolled" : "")}>
+        <div className="wrap">
+          <a href="#topo" className="brand" ref={brandRef} aria-label={`VT, ${profile.name}`}>VT</a>
+          <nav className="site-nav" aria-label={t.nav.main}>
+            {sections.map((id) => (
+              <a key={id} href={"#" + id} aria-current={activeSection === id ? "location" : undefined}>
+                <span>{t.nav[id]}</span>
               </a>
             ))}
-            <span
-              className="nav-indicator"
-              aria-hidden="true"
-              data-visible={indicator !== null}
-              style={indicator ? ({ "--indicator-left": indicator.left + "px", "--indicator-width": indicator.width + "px" } as CSSProperties) : undefined}
-            />
           </nav>
-
-          <div className="header-actions">
-            <div className="lang-switch" role="group" aria-label="Idioma / Language">
-              <button type="button" className="lang-btn" onClick={(event) => setLang("pt", originOf(event.currentTarget))} aria-pressed={lang === "pt"}>PT</button>
-              <button type="button" className="lang-btn" onClick={(event) => setLang("en", originOf(event.currentTarget))} aria-pressed={lang === "en"}>EN</button>
-            </div>
+          <div className="controls">
+            <div className="lang-switch" role="group" aria-label={t.nav.language}>{languageButtons}</div>
             <button
               type="button"
-              className="theme-toggle"
               onClick={(event) => toggleTheme(originOf(event.currentTarget))}
               aria-pressed={theme === "dark"}
               aria-label={t.nav.darkTheme}
-              title={t.nav.darkTheme}
             >
-              {theme === "dark" ? <SunIcon aria-hidden="true" /> : <MoonIcon aria-hidden="true" />}
+              <ThemeIcon />
             </button>
-            {/* No celular, o ChatWidget coloca aqui o acionador da LeticIA. */}
-            <div id={LETICIA_SLOT_ID} className="chat-slot" />
             <button
               type="button"
+              ref={menuToggleRef}
               className="menu-toggle"
               onClick={openMenu}
-              aria-expanded={menuOpen}
               aria-haspopup="dialog"
+              aria-expanded={menuOpen}
               aria-controls="navigation-menu"
               aria-label={t.nav.openMenu}
             >
-              <MenuIcon aria-hidden="true" />
+              <MenuIcon />
             </button>
           </div>
         </div>
@@ -129,46 +119,31 @@ export function Header() {
 
       <dialog
         id="navigation-menu"
-        className="menu-drawer"
+        className="menu-sheet"
         ref={menuRef}
-        aria-labelledby="menu-title"
+        aria-label={t.nav.menu}
         onClose={(event) => setMenuOpen(event.currentTarget.open)}
         onClick={(event) => {
-          if (event.target === event.currentTarget) menuRef.current?.close();
+          if (event.target === event.currentTarget) event.currentTarget.close();
         }}
       >
-        <div className="menu-drawer-content">
-          <div className="menu-drawer-heading">
-            <h2 id="menu-title">{t.nav.menu}</h2>
-            <button
-              ref={closeRef}
-              type="button"
-              className="menu-close"
-              onClick={() => menuRef.current?.close()}
-              aria-label={t.nav.closeMenu}
-            >
-              <CloseIcon aria-hidden="true" />
-            </button>
-          </div>
-          <nav className="menu-drawer-nav" aria-label={t.nav.main}>
-            {navItems.map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                onClick={followMenuLink}
-                aria-current={activeSection === item.href.slice(1) ? "location" : undefined}
-              >
-                {item.label}
-              </a>
-            ))}
-          </nav>
-          <div className="social-icons">
-            <a href={profile.github} target="_blank" rel="noreferrer" aria-label={t.common.github}><GithubIcon aria-hidden="true" /></a>
-            <a href={profile.linkedin} target="_blank" rel="noreferrer" aria-label={t.common.linkedin}><LinkedinIcon aria-hidden="true" /></a>
-            <a href={profile.whatsapp} target="_blank" rel="noreferrer" aria-label="WhatsApp"><WhatsappIcon aria-hidden="true" /></a>
-            <a href={"mailto:" + profile.email} aria-label={t.common.email}><MailIcon aria-hidden="true" /></a>
-          </div>
+        <div className="dialog-head">
+          <b>{t.nav.menu}</b>
+          <button
+            type="button"
+            className="close-button"
+            onClick={() => menuRef.current?.close()}
+            aria-label={t.nav.closeMenu}
+          >
+            <CloseIcon />
+          </button>
         </div>
+        <nav aria-label={t.nav.main}>
+          {sections.map((id) => (
+            <a key={id} href={"#" + id} onClick={followMenuLink}>{t.nav[id]}</a>
+          ))}
+        </nav>
+        <div className="controls" role="group" aria-label={t.nav.language}>{languageButtons}</div>
       </dialog>
     </>
   );

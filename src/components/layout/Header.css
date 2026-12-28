@@ -1,273 +1,134 @@
-/* Cabeçalho fixo (não sticky): ao acionar o menu, nada tenta "trazer o
-   cabeçalho para a tela" e a página não muda de posição. O body reserva a altura. */
-body { padding-top: calc(var(--header-height) + 1px); }
-
 .site-header {
-  position: fixed;
-  inset: 0 0 auto;
+  position: sticky;
+  top: 0;
   z-index: 10;
-  min-height: var(--header-height);
-  background: var(--paper);
-  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+  border-bottom: 1px solid transparent;
 }
 
-.site-header-inner {
-  width: min(100%, calc(var(--content) + 2 * var(--gutter)));
-  min-height: var(--header-height);
-  margin-inline: auto;
-  padding-inline: var(--gutter);
+.site-header.is-scrolled {
+  border-color: var(--line);
+}
+
+.site-header .wrap {
+  height: var(--header-height);
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.65rem;
+  gap: 1.5rem;
 }
 
 .brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  min-height: 44px;
-  color: var(--ink);
-  font-weight: 700;
+  font-stretch: 125%;
+  font-weight: 800;
+  font-size: 1.25rem;
+  letter-spacing: -0.04em;
   text-decoration: none;
-  white-space: nowrap;
+  min-width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center start;
 }
 
-.brand-mark {
+.site-nav {
+  display: flex;
+  gap: 0.2rem;
+  margin-right: auto;
+}
+
+.site-nav a {
+  height: 44px;
+  min-width: 44px;
+  padding: 0 0.7rem;
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
-  border: 1px solid var(--petrol);
-  border-radius: 50%;
-  color: var(--petrol);
-  font: 400 1.1rem var(--serif);
+  text-decoration: none;
+  color: var(--muted);
+  font-size: 0.94rem;
 }
 
-.nav, .header-actions, .lang-switch {
+.site-nav a:hover,
+.site-nav a[aria-current] {
+  color: var(--ink);
+}
+
+.site-nav a[aria-current] span {
+  box-shadow: 0 2px 0 var(--accent-text);
+}
+
+.controls {
   display: flex;
   align-items: center;
+  gap: 0.25rem;
+  margin-left: auto;
 }
 
-.nav {
-  position: relative;
-  gap: clamp(0.45rem, 1.6vw, 1.45rem);
-}
-
-.nav a[aria-current="location"] { color: var(--petrol-dark); }
-
-/* Sublinhado que desliza até a seção atual. */
-.nav-indicator {
-  position: absolute;
-  left: 0;
-  bottom: 6px;
-  width: var(--indicator-width, 0);
-  height: 2px;
-  border-radius: 1px;
-  background: var(--clay);
-  opacity: 0;
-  transform: translateX(var(--indicator-left, 0));
-  transition: transform 380ms var(--ease), width 380ms var(--ease), opacity 200ms ease;
-  pointer-events: none;
-}
-
-.nav-indicator[data-visible="true"] { opacity: 1; }
-
-.nav a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  color: var(--ink-muted);
-  font-size: 0.85rem;
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.nav a:hover { color: var(--petrol); text-decoration: underline; }
-
-.header-actions { gap: 0.5rem; }
-
-.lang-switch {
-  gap: 2px;
-}
-
-.lang-btn, .theme-toggle, .menu-toggle, .menu-close {
+.controls button {
+  min-width: 44px;
+  height: 44px;
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 1px solid transparent;
-  border-radius: 4px;
-  background: transparent;
-  color: var(--petrol-dark);
+  color: var(--muted);
 }
 
-.lang-btn { font-size: 0.8rem; font-weight: 700; }
-
-.lang-btn[aria-pressed="true"] {
-  border-color: var(--petrol);
-  background: var(--sage);
+.controls button:hover,
+.controls button[aria-pressed="true"] {
+  color: var(--ink);
 }
 
-.lang-btn:hover, .theme-toggle:hover, .menu-toggle:hover, .menu-close:hover { background: var(--sage); }
-
-.theme-toggle { border-color: var(--control-line); }
-.theme-toggle svg { transition: rotate 300ms var(--ease); }
-.theme-toggle[aria-pressed="true"] { background: var(--sage); }
-.theme-toggle[aria-pressed="true"] svg { rotate: 90deg; }
+.controls button[data-lang][aria-pressed="true"] {
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  text-decoration-thickness: 2px;
+  text-decoration-color: var(--accent-text);
+}
 
 .menu-toggle {
-  display: none;
-  border-color: var(--control-line);
+  display: none !important;
 }
 
-body:has(.menu-drawer[open]) { overflow: hidden; }
-
-.menu-drawer {
-  position: fixed;
-  inset: 0 0 0 auto;
-  width: min(100%, 370px);
-  max-width: 100%;
-  height: 100%;
-  max-height: 100%;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-left: 1px solid var(--line);
-  background: var(--surface);
-  color: var(--ink);
+.menu-sheet {
+  width: 100%;
+  max-width: none;
+  margin: auto 0 0;
+  border-width: 1px 0 0;
+  border-radius: 14px 14px 0 0;
+  padding-bottom: max(1.2rem, env(safe-area-inset-bottom));
 }
 
-.menu-drawer[open] {
-  animation: open-menu 220ms var(--ease) both;
-}
-
-.menu-drawer::backdrop { background: var(--backdrop); }
-
-.menu-drawer-content {
-  min-height: 100%;
-  padding: clamp(1.15rem, 5vw, 2rem);
+.menu-sheet nav a {
   display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-}
-
-.menu-drawer-heading {
-  display: flex;
-  justify-content: space-between;
   align-items: center;
-}
-
-.menu-drawer-heading h2 { font-size: 2.75rem; }
-.menu-close { border-color: var(--control-line); }
-
-.menu-drawer-nav {
-  display: grid;
+  min-height: 52px;
+  font-size: 1.3rem;
+  font-weight: 600;
+  text-decoration: none;
   border-top: 1px solid var(--line);
 }
 
-.menu-drawer-nav a {
-  padding-block: 0.55rem;
-  min-height: 46px;
-  border-bottom: 1px solid var(--line);
-  color: var(--petrol-dark);
-  font-weight: 600;
-  text-decoration: none;
+.menu-sheet .controls {
+  margin: 0.8rem 0 0;
+  justify-content: flex-start;
 }
 
-.menu-drawer-nav a:hover { text-decoration: underline; }
-
-.menu-drawer-nav a[aria-current="location"] {
-  padding-left: 0.75rem;
-  border-left: 3px solid var(--clay);
-  font-weight: 700;
-}
-
-@keyframes open-menu {
-  from { transform: translateX(1.6rem); opacity: 0.8; }
-  to { transform: translateX(0); opacity: 1; }
-}
-
-@media (max-width: 880px) {
-  .nav { display: none; }
-  .menu-toggle { display: grid; }
-}
-
-/* Celular: o mesmo diálogo vira uma folha que sobe da borda de baixo, perto do
-   polegar, com as seções em lista larga e a margem segura da tela. */
-@media (max-width: 700px) {
-  .menu-drawer {
-    inset: auto 0 0;
-    width: 100%;
-    height: auto;
-    max-height: min(88dvh, 100%);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    border-left: 0;
-    border-top: 1px solid var(--line);
-    border-radius: 14px 14px 0 0;
+@media (max-width: 1080px) {
+  .site-nav {
+    display: none;
   }
 
-  .menu-drawer[open] { animation-name: open-sheet; }
-
-  .menu-drawer-content {
-    min-height: 0;
-    gap: 0.9rem;
-    padding: 0.9rem var(--gutter) max(1.1rem, env(safe-area-inset-bottom));
+  .menu-toggle {
+    display: grid !important;
   }
 
-  .menu-drawer-heading h2 { font-size: 2rem; }
-
-  .menu-drawer-nav a {
-    display: flex;
-    align-items: center;
-    min-height: 52px;
-    padding-block: 0.35rem;
-    color: var(--petrol-dark);
-    font: 400 1.55rem/1.1 var(--serif);
+  .controls .lang-switch {
+    display: none !important;
   }
-
-  .menu-drawer-nav a[aria-current="location"] {
-    color: var(--ink);
-    font-weight: 400;
-  }
-
-  .menu-drawer .social-icons { margin-inline: -0.65rem; }
 }
 
-@keyframes open-sheet {
-  from { transform: translateY(2.5rem); opacity: 0.6; }
-  to { transform: translateY(0); opacity: 1; }
-}
-
-/* Slot do acionador da LeticIA (ChatWidget). Vazio fora do celular; com o
-   botão dentro, ele entra na fila de ações como os outros. */
-.chat-slot { display: contents; }
-
-@media (max-width: 700px) {
-  :root { --header-gap: 0.5rem; }
-  .header-actions { gap: var(--header-gap); }
-}
-
-/* Com o botão de tema, o nome por extenso só cabe a partir de ~460px. */
-@media (max-width: 460px) {
-  .brand-name { display: none; }
-  .brand { min-width: 44px; }
-}
-
-/* Com a vaga da LeticIA, o nome por extenso precisa de ~520px. */
-@media (max-width: 520px) {
-  .brand-name { display: none; }
-}
-
-/* Nas telas mais estreitas, folgas menores mantêm todos os alvos com 44px. */
-@media (max-width: 380px) {
-  :root { --header-gap: 4px; }
-  .site-header-inner { gap: 4px; }
-}
-
-@media print {
-  body { padding-top: 0; }
-  .site-header { position: static; }
+.lang-switch {
+  display: flex;
 }

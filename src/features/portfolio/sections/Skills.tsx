@@ -1,24 +1,51 @@
+import { useState } from "react";
 import { profile } from "../../../data/profile";
+import { skillsByCase, type SkillCase } from "../../../data/projects";
 import { useLanguage } from "../../../i18n/LanguageContext";
+import { SectionTitle } from "../components/SectionTitle";
 import "./Skills.css";
+
+const cases = Object.keys(skillsByCase) as SkillCase[];
+
+/** IA e LLMs abre a lista, em destaque; o resto segue a ordem do perfil. */
+const groups = [...profile.skillGroups].sort((a, b) => Number(b.id === "ai") - Number(a.id === "ai"));
 
 export function Skills() {
   const { t } = useLanguage();
-  const itemLabels: Partial<Record<string, string>> = t.skills.itemLabels;
+  const [selected, setSelected] = useState<SkillCase | null>(null);
+  const labels: Partial<Record<string, string>> = t.skills.itemLabels;
+  const used: readonly string[] = selected ? skillsByCase[selected] : [];
 
   return (
-    <section id="skills" className="section" tabIndex={-1}>
-      <h2 className="section-title">{t.skills.title}</h2>
-      <ul className="skills-list" role="list">
-        {profile.skillGroups.map((group) => (
-          <li key={group.id} className="skills-group" data-group={group.id}>
-            <h3>{t.skills.categories[group.id as keyof typeof t.skills.categories]}</h3>
-            <ul className="skills-tags" role="list">
-              {group.items.map((skill) => <li className="tag" key={skill}>{itemLabels[skill] ?? skill}</li>)}
-            </ul>
-          </li>
-        ))}
-      </ul>
+    <section id="skills" tabIndex={-1}>
+      <div className="wrap">
+        <SectionTitle>{t.skills.title}</SectionTitle>
+        <div className="skill-filter" role="group" aria-label={t.skills.usedIn}>
+          <span>{t.skills.usedIn}</span>
+          <button type="button" aria-pressed={selected === null} onClick={() => setSelected(null)}>
+            {t.skills.all}
+          </button>
+          {cases.map((id) => (
+            <button key={id} type="button" aria-pressed={selected === id} onClick={() => setSelected(id)}>
+              {t.skills.cases[id]}
+            </button>
+          ))}
+        </div>
+        <dl className={"skill-list" + (selected ? " has-selection" : "")}>
+          {groups.map((group) => (
+            <div key={group.id} className={group.id === "ai" ? "is-featured" : undefined}>
+              <dt>{t.skills.categories[group.id as keyof typeof t.skills.categories]}</dt>
+              <dd>
+                {group.items.map((skill) => (
+                  <span key={skill} className={used.includes(skill) ? "is-on" : undefined}>
+                    {labels[skill] ?? skill}{" "}
+                  </span>
+                ))}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </div>
     </section>
   );
 }

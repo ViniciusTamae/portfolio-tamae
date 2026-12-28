@@ -82,9 +82,17 @@ function buildSystemPrompt(lang: Lang): string {
 
   const projectsText = featuredProjects
     .map((project) => {
-      const copy = t.projects.featured[project.id as keyof typeof t.projects.featured];
-      return `- ${copy.name}: ${copy.description} (${project.stack.join(", ")})`;
+      const copy = t.projects.featured[project.id];
+      const text = "description" in copy ? copy.description : `${copy.challenge} ${copy.work} ${copy.result}`;
+      const numbers = "numbers" in copy ? copy.numbers.map((item) => ` ${item.value} ${item.label}.`).join("") : "";
+      const conclusion = "conclusion" in copy ? ` ${copy.conclusion}` : "";
+      return `- ${copy.name}: ${text}${numbers}${conclusion} (${project.stack.join(", ")})`;
     })
+    .join("\n");
+
+  // Os números que o site mostra, para a LeticIA responder o mesmo que está na tela.
+  const resultsText = Object.values(t.results.items)
+    .map((item) => `- ${item.label}: ${item.before} → ${item.after}`)
     .join("\n");
 
   const languageRule =
@@ -114,7 +122,13 @@ CONTEXTO:
 Nome completo: ${profile.name}. Nascido em ${BIRTH_YEAR}, atualmente com ${currentAge()} anos (idade calculada a partir do ano de nascimento — sempre correta, não precisa ser atualizada manualmente).
 
 ## Sobre
-${t.about.paragraphs.join("\n\n")}
+${[t.about.lead, ...t.about.topics.map((topic) => topic.text)].join("\n\n")}
+
+${t.about.facts.map((fact) => `- ${fact.label}: ${fact.value}`).join("\n")}
+
+## ${t.results.title} (MarIA)
+${resultsText}
+${t.projects.cost.detail}
 
 ## Skills
 ${profile.skillGroups.map((group) => group.items.join(", ")).join(", ")}

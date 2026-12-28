@@ -1,0 +1,317 @@
+.trace-layout {
+  display: grid;
+  grid-template-columns: 0.72fr 1fr;
+  gap: clamp(2rem, 5vw, 4.5rem);
+}
+
+.trace-step {
+  padding-block: 0;
+  min-height: 62vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.trace-step h4 {
+  transition: color 0.3s;
+  font-size: clamp(1.3rem, 2vw, 1.7rem);
+  letter-spacing: -0.02em;
+  font-stretch: 108%;
+}
+
+.trace-step:not(.is-on) h4 {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.trace-step p {
+  color: var(--muted);
+  margin-top: 0.6rem;
+}
+
+.trace-pin {
+  position: sticky;
+  top: calc(var(--header-height) + 11vh);
+  align-self: start;
+}
+
+.trace {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  overflow: hidden;
+}
+
+.trace-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 0.95rem 1.2rem;
+  border-bottom: 1px solid var(--line);
+  font-weight: 600;
+}
+
+.trace-head span {
+  color: var(--muted);
+  font-weight: 400;
+  font-size: 0.9rem;
+}
+
+.trace-rows {
+  padding: 0.7rem 1.2rem;
+  display: grid;
+  grid-auto-rows: 46px;
+  min-height: calc(7 * 46px + 1.4rem);
+  align-content: start;
+  position: relative;
+}
+
+.trace-rows.is-short {
+  grid-auto-rows: 92px;
+  align-content: center;
+}
+
+.trace-row {
+  display: grid;
+  grid-template-columns: 104px 1fr;
+  align-items: center;
+  gap: 0.8rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.trace-row:last-child {
+  border: 0;
+}
+
+.trace-row > span {
+  font:
+    500 0.84rem/1.2 "Geist Mono",
+    monospace;
+  color: var(--muted);
+}
+
+.trace-bar {
+  position: relative;
+  height: 26px;
+  margin-right: 0;
+}
+
+.trace-bar i {
+  position: absolute;
+  inset: 0 auto 0 calc(var(--start) * 100%);
+  width: calc(var(--size) * 100%);
+  background: var(--tone);
+  border-radius: 3px;
+  transform-origin: 0 50%;
+}
+
+.trace-bar b {
+  position: absolute;
+  top: 0;
+  line-height: 26px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  white-space: nowrap;
+  padding-inline: 0.5rem;
+  left: calc((var(--start) + var(--size)) * 100%);
+}
+
+.trace-bar.label-inside b {
+  left: calc(var(--start) * 100%);
+  color: var(--on-color);
+}
+
+.trace-bar.label-before b {
+  left: auto;
+  right: calc((1 - var(--start)) * 100%);
+}
+
+.trace-bar.is-waiting i,
+.trace-bar.is-free i {
+  background: repeating-linear-gradient(115deg, var(--control) 0 1.5px, transparent 1.5px 8px);
+  border: 1px solid var(--control);
+}
+
+.trace-bar.is-free i {
+  background: none;
+  border-style: dashed;
+  border-color: var(--quality);
+}
+
+.trace-bar.is-waiting b,
+.trace-bar.is-free b {
+  color: var(--ink);
+  left: calc(var(--start) * 100% + 0.5rem);
+  background: var(--panel);
+  padding-inline: 0.4rem;
+  line-height: 20px;
+  top: 3px;
+}
+
+.trace-bar.is-free b {
+  color: var(--quality);
+}
+
+.trace-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1.2rem;
+  padding: 0.8rem 1.2rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+.trace-legend span::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--tone);
+  margin-right: 0.45rem;
+}
+
+.trace-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0;
+  border: 1px solid var(--control);
+  border-radius: 8px;
+  overflow: hidden;
+  margin-bottom: 1rem;
+}
+
+.trace-tabs button {
+  min-height: 56px;
+  padding: 0.4rem 0.5rem;
+  background: none;
+  border: 0;
+  border-left: 1px solid var(--control);
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.9rem;
+  line-height: 1.2;
+  color: var(--muted);
+}
+
+/* "Synchronous" não quebra e alargaria a primeira aba, cortando a última. */
+@media (max-width: 339px) {
+  .trace-tabs button {
+    padding-inline: 0.25rem;
+  }
+}
+
+.trace-tabs button:first-child {
+  border-left: 0;
+}
+
+.trace-tabs button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.trace-tabs button:focus-visible {
+  outline-offset: -4px;
+}
+
+.trace-tab-text {
+  color: var(--muted);
+  min-height: 8.2em;
+  margin-bottom: 0.4rem;
+}
+
+.trace-log {
+  margin-top: 1rem;
+}
+
+.trace-log summary {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: var(--control);
+  text-underline-offset: 5px;
+  list-style: none;
+}
+
+.trace-log summary::-webkit-details-marker {
+  display: none;
+}
+
+.trace-log pre {
+  font:
+    400 0.86rem/1.75 "Geist Mono",
+    monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+  background: var(--panel);
+}
+
+.trace-log pre b {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.trace-log p {
+  font-size: 0.94rem;
+  color: var(--muted);
+  margin-bottom: 0.5rem;
+}
+
+@media (max-width: 899px) {
+  .trace-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .trace-pin {
+    position: static;
+  }
+
+  .trace-tab-text {
+    margin-top: 1rem;
+    min-height: 0;
+  }
+
+  .trace-rows {
+    padding-inline: 0.9rem;
+    grid-auto-rows: 44px;
+    min-height: calc(7 * 44px + 1.4rem);
+  }
+
+  .trace-row {
+    grid-template-columns: 84px 1fr;
+    gap: 0.5rem;
+  }
+
+  .trace-row > span,
+  .trace-bar b {
+    font-size: 0.78rem;
+  }
+
+  .trace-bar b {
+    padding-inline: 0.35rem;
+  }
+}
+
+.trace-track {
+  position: relative;
+  height: 26px;
+}
+
+.trace-track .trace-bar {
+  position: absolute;
+  inset: 0;
+}
+
+@media (max-width: 899px) {
+  .trace-layout {
+    margin-top: 1.6rem;
+  }
+}

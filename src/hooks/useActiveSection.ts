@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 // Seção que cruza a faixa central da tela; null no topo da página.
-export function useActiveSection(ids: string[]) {
+export function useActiveSection(ids: readonly string[]) {
   const [active, setActive] = useState<string | null>(null);
   const key = ids.join(",");
 

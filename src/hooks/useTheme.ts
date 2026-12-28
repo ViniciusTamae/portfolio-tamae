@@ -6,14 +6,14 @@ export type Theme = "light" | "dark";
 
 // Mesma chave usada pelo script inline em index.html, que aplica o tema antes da pintura.
 const STORAGE_KEY = "portfolio-theme";
-const systemDark = () => window.matchMedia("(prefers-color-scheme: dark)");
+const REVEAL_MS = 620;
 
-function readStored(): Theme | null {
+// Escuro é o padrão do desenho: só o claro escolhido pela pessoa muda isso.
+function getInitialTheme(): Theme {
   try {
-    const stored = window.localStorage.getItem(STORAGE_KEY);
-    return stored === "light" || stored === "dark" ? stored : null;
+    return window.localStorage.getItem(STORAGE_KEY) === "light" ? "light" : "dark";
   } catch {
-    return null;
+    return "dark";
   }
 }
 
@@ -22,10 +22,7 @@ function applyTheme(theme: Theme) {
 }
 
 export function useTheme() {
-  const [theme, setThemeState] = useState<Theme>(() => {
-    if (typeof window === "undefined") return "light";
-    return readStored() ?? (systemDark().matches ? "dark" : "light");
-  });
+  const [theme, setThemeState] = useState<Theme>(getInitialTheme);
   // Última escolha pedida (pode estar à frente do estado durante a transição),
   // para cliques rápidos alternarem a partir dela.
   const targetRef = useRef<Theme>(theme);
@@ -33,18 +30,6 @@ export function useTheme() {
   useEffect(() => {
     applyTheme(theme);
   }, [theme]);
-
-  // Sem escolha salva, acompanha mudanças do tema do sistema.
-  useEffect(() => {
-    const media = systemDark();
-    function followSystem(event: MediaQueryListEvent) {
-      if (readStored()) return;
-      targetRef.current = event.matches ? "dark" : "light";
-      setThemeState(targetRef.current);
-    }
-    media.addEventListener("change", followSystem);
-    return () => media.removeEventListener("change", followSystem);
-  }, []);
 
   /** Troca o tema; com `origin`, a nova paleta se expande em círculo a partir dali. */
   function toggleTheme(origin?: RevealOrigin) {
@@ -62,7 +47,7 @@ export function useTheme() {
       flushSync(() => setThemeState(latest));
       applyTheme(latest);
     };
-    circularReveal(apply, origin, { flag: "themeSwitching" });
+    circularReveal(apply, origin, REVEAL_MS);
   }
 
   return { theme, toggleTheme };

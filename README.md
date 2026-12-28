@@ -4,26 +4,27 @@ Portfólio bilíngue de Vinicius Tamae, AI Engineer. Reúne cases de sistemas de
 
 [Visitar o portfólio na Vercel](https://vinicius-tamae.vercel.app/) · [Versão no GitHub Pages](https://viniciustamae.github.io/portfolio-tamae/) · [Currículo PT](public/curriculo-vinicius-tamae.pdf) · [Résumé EN](public/curriculo-vinicius-tamae-en.pdf)
 
-![Página inicial do portfólio em tema claro, com apresentação, retrato e acesso aos cases](docs/imagens/portfolio-desktop.webp)
+![Página inicial do portfólio em tema escuro, com o nome, o retrato cercado por uma nuvem de pontos e os principais resultados](docs/imagens/portfolio-desktop.webp)
 
 ## O que tem no site
 
-- **Cases de engenharia.** O MarIA tem um card que vira para comparar HTTP síncrono com mensageria assíncrona via RabbitMQ; no celular, basta deslizar o card para o lado. O case da Funcional mostra os resultados do mapeamento de 321 telas e da criação de 116 testes de ponta a ponta.
-- **Interface em PT e EN.** A troca de idioma revela a tradução em uma animação circular. O site tem temas claro e escuro e respeita a preferência por movimento reduzido.
-- **Pensado para o celular.** No celular, a abertura fica compacta, com nome e retrato lado a lado e ações ao alcance do polegar. O menu abre como uma folha que sobe da borda de baixo, e a LeticIA fica no cabeçalho, sem cobrir o conteúdo.
-- **LeticIA.** Assistente do portfólio que usa Google Gemini para responder perguntas sobre a trajetória e os projetos apresentados no site.
+- **Cases de engenharia.** O MarIA mostra o caminho de uma mensagem em HTTP síncrono, fila com RabbitMQ e agente com LangGraph, e a queda do custo por atendimento. O case da Funcional desenha as 321 telas mapeadas e os 116 testes de ponta a ponta, um ponto para cada.
+- **Abertura em pontos.** As partículas montam o retrato e viram uma nuvem com os assuntos do site. O movimento tem botão de pausa.
+- **Interface em PT e EN.** As trocas de idioma e de tema se abrem em círculo a partir do botão. O site abre no tema escuro, tem versão clara e respeita a preferência por movimento reduzido.
+- **Pensado para o celular.** O menu abre como uma folha que sobe da borda de baixo, e o botão da LeticIA só aparece depois que a caixa de perguntas da abertura sai do canto da tela.
+- **LeticIA.** Assistente do portfólio que usa Google Gemini para responder perguntas sobre a trajetória e os projetos apresentados no site. A caixa de perguntas da abertura e o chat no canto da tela usam a mesma conversa.
 
 ### No celular
 
 | Abertura em tema escuro | Case MarIA em tema claro | Menu em folha |
 | --- | --- | --- |
-| <a href="docs/imagens/portfolio-mobile.webp"><img src="docs/imagens/portfolio-mobile.webp" width="240" alt="Abertura do portfólio no celular em tema escuro, com nome e retrato lado a lado e o botão Ver cases em destaque"></a> | <a href="docs/imagens/portfolio-mobile-case.webp"><img src="docs/imagens/portfolio-mobile-case.webp" width="240" alt="Card do MarIA no celular em tema claro, com o custo por atendimento caindo de R$ 0,68 para R$ 0,17"></a> | <a href="docs/imagens/portfolio-mobile-menu.webp"><img src="docs/imagens/portfolio-mobile-menu.webp" width="240" alt="Menu do celular aberto como folha na parte de baixo da tela, em tema escuro, com as seções do site"></a> |
+| <a href="docs/imagens/portfolio-mobile.webp"><img src="docs/imagens/portfolio-mobile.webp" width="240" alt="Abertura do portfólio no celular em tema escuro, com o retrato cercado por pontos e o nome logo abaixo"></a> | <a href="docs/imagens/portfolio-mobile-case.webp"><img src="docs/imagens/portfolio-mobile-case.webp" width="240" alt="Case MarIA no celular em tema claro, com o custo por atendimento caindo de R$ 0,68 para R$ 0,17"></a> | <a href="docs/imagens/portfolio-mobile-menu.webp"><img src="docs/imagens/portfolio-mobile-menu.webp" width="240" alt="Menu do celular aberto como folha na parte de baixo da tela, em tema escuro, com as seções do site"></a> |
 
 ### Troca de idioma
 
-<a href="docs/imagens/troca-de-idioma.webp"><img src="docs/imagens/troca-de-idioma.webp" width="720" alt="Arco luminoso separando os textos em português e inglês durante a troca de idioma"></a>
+<a href="docs/imagens/troca-de-idioma.webp"><img src="docs/imagens/troca-de-idioma.webp" width="720" alt="Círculo separando os textos em português e inglês durante a troca de idioma"></a>
 
-O site usa **React**, **TypeScript**, **Vite** e **CSS**. A LeticIA chama a função `/api/chat` no servidor.
+O site usa **React**, **TypeScript**, **Vite**, **CSS** e **GSAP**, com os pontos desenhados em canvas. A LeticIA chama a função `/api/chat` no servidor.
 
 ## Rodar localmente
 
@@ -65,11 +66,11 @@ src/
   main.tsx                 Entrada do Vite
   app/                     Composição da página
   features/
-    portfolio/             Seções, componentes e lógica das interações
-    leticia/               Interface do chat e chamada ao servidor
-  components/              Cabeçalho, rodapé e ícones compartilhados
+    portfolio/             Seções, componentes, animações e desenho dos pontos
+    leticia/               Conversa, caixa de perguntas, chat e chamada ao servidor
+  components/              Cabeçalho, rodapé, ícones e links compartilhados
   hooks/                   Tema, seção ativa e transições circulares
-  data/                    Perfil, projetos e hackathon
+  data/                    Perfil, projetos, resultados, assuntos e hackathon
   i18n/                    Traduções e estado de idioma
   assets/                  Imagens importadas pelo código
   styles/                  Tipografia, cores e estilos globais

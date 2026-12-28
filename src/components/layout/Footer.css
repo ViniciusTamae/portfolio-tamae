@@ -1,27 +1,27 @@
 .site-footer {
   border-top: 1px solid var(--line);
-  color: var(--ink-muted);
-  font-size: 0.86rem;
+  margin-top: 4rem;
 }
 
-.site-footer-inner {
-  width: min(100%, calc(var(--content) + 2 * var(--gutter)));
-  padding: 0.75rem calc(var(--gutter) + 108px) 0.75rem var(--gutter);
-  margin-inline: auto;
+.site-footer .wrap {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
   justify-content: space-between;
-  gap: 0.4rem 1rem;
+  align-items: center;
+  gap: 0.3rem 2rem;
+  padding-block: 1.1rem;
+  color: var(--muted);
+  font-size: 0.94rem;
 }
 
-@media (max-width: 880px) {
-  .site-footer-inner {
-    padding: 0.75rem var(--gutter) 4.75rem;
+@media (max-width: 1420px) {
+  .site-footer .wrap {
+    padding-right: 80px;
   }
 }
 
-/* Celular: o atalho da LeticIA fica no cabeçalho, sem folga extra no rodapé. */
-@media (max-width: 700px) {
-  .site-footer-inner { padding-bottom: 0.75rem; }
+@media (max-width: 899px) {
+  .site-footer .wrap {
+    padding: 1.1rem 0 92px;
+  }
 }

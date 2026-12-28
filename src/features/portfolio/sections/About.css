@@ -1,87 +1,98 @@
-.about {
+.about-lead {
+  font-size: clamp(1.55rem, 3.3vw, 2.75rem);
+  line-height: 1.16;
+  letter-spacing: -0.022em;
+  font-weight: 500;
+  max-width: 21em;
+  margin-top: 1.6rem;
+}
+
+.about-intro {
   display: grid;
-  grid-template-columns: minmax(12rem, 1fr) minmax(0, 2fr);
-  gap: 0 3rem;
+  grid-template-columns: 1.55fr 1fr;
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: end;
 }
 
-.about-aside {
-  min-width: 0;
-}
-
-/* Destaques para leitura rápida; fixos ao lado do texto no desktop. */
-.about-highlights {
-  position: sticky;
-  top: calc(var(--header-height) + 1.5rem);
-  display: grid;
-  gap: 1.1rem;
-  margin: 0;
-}
-
-.about-highlights div {
-  padding-top: 0.7rem;
+.facts > div {
+  padding: 0.8rem 0;
   border-top: 1px solid var(--line);
 }
 
-.about-highlights dt {
-  color: var(--petrol);
-  font: 400 clamp(1.9rem, 3vw, 2.5rem)/1.05 var(--serif);
+.facts dt {
+  color: var(--muted);
+  font-size: 0.94rem;
 }
 
-.about-highlights dd {
-  margin: 0.3rem 0 0;
-  color: var(--ink-muted);
-  font-size: 0.86rem;
-  line-height: 1.45;
+.facts dd {
+  font-weight: 600;
+  line-height: 1.4;
 }
 
-.about-text {
+.about-topics {
   display: grid;
-  gap: 1.05rem;
-  max-width: 69ch;
-  color: var(--ink-muted);
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2.6rem clamp(1.5rem, 3.5vw, 3.2rem);
+  margin-top: clamp(3rem, 6vw, 5rem);
 }
 
-.about-text p:first-child {
-  padding-left: 1rem;
-  border-left: 2px solid var(--clay);
-  color: var(--ink);
-  font-size: clamp(1.06rem, 2vw, 1.26rem);
-  line-height: 1.55;
+.about-topics p {
+  color: var(--muted);
+  margin-top: 0.5rem;
+  font-size: 1rem;
 }
 
-@media (max-width: 720px) {
-  .about { grid-template-columns: minmax(0, 1fr); }
-
-  .about-highlights {
-    position: static;
-    grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
-    margin-bottom: 2rem;
-  }
-
-  .about-highlights dt { font-size: 1.7rem; }
-
-  /* Com número ímpar de destaques, o último ocupa a linha inteira. */
-  .about-highlights div:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.about-topics details {
+  border-top: 1px solid var(--line);
 }
 
-/* Celular: os destaques viram um índice de leitura rápida, com o número à
-   esquerda e a explicação ao lado, todos na mesma coluna. */
-@media (max-width: 700px) {
-  .about-highlights {
-    grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
-    gap: 0 1rem;
-    margin-bottom: 1.75rem;
-    border-bottom: 1px solid var(--line);
+.about-topics summary {
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  cursor: pointer;
+  font-weight: 600;
+  list-style: none;
+}
+
+.about-topics summary::-webkit-details-marker {
+  display: none;
+}
+
+.about-topics summary::after {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border: solid var(--muted);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  margin: 0 5px 5px 0;
+  flex: none;
+}
+
+.about-topics details[open] summary::after {
+  transform: rotate(225deg);
+  margin: 5px 5px 0 0;
+}
+
+.about-topics details p {
+  margin: 0 0 1.3rem;
+}
+
+@media (max-width: 899px) {
+  .about-intro {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .about-highlights div {
-    display: grid;
-    grid-column: 1 / -1;
-    grid-template-columns: subgrid;
-    align-items: baseline;
-    padding-block: 0.65rem;
+  .about-topics {
+    display: block;
   }
+}
 
-  .about-highlights dt { font-size: 1.65rem; }
-  .about-highlights dd { margin: 0; }
+.about-topics h3 {
+  font-size: 1.15rem;
+  letter-spacing: -0.01em;
+  font-stretch: 104%;
 }

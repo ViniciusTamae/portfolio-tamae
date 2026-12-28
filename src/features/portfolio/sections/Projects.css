@@ -1,771 +1,193 @@
-.projects > .section-title {
-  margin-bottom: clamp(1.25rem, 2.3vw, 2rem);
+.case {
+  margin-top: clamp(4rem, 9vw, 7.5rem);
 }
 
-.featured-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: stretch;
-  gap: clamp(1rem, 2.8vw, 2rem);
+#projetos > .wrap > .case:first-of-type {
+  margin-top: 3rem;
 }
 
-/* Cada card ocupa as mesmas faixas da grade: título, evidência, texto
-   com tags e detalhe opcional ficam alinhados entre os cards lado a lado. */
-.featured-card {
-  --card-rows: 3;
-  display: grid;
-  grid-row: span var(--card-rows);
-  grid-template-rows: subgrid;
-  row-gap: 0;
-  align-content: start;
-  min-width: 0;
-  padding: clamp(1.1rem, 2.5vw, 1.65rem);
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: var(--surface);
-  overflow-wrap: anywhere;
-}
-
-.lead-cases .featured-card { --card-rows: 4; }
-
-/* Elevação ao passar o mouse. A transição repete a da revelação ao rolar
-   (opacity/translate) porque esta regra tem precedência sobre ela. */
-.featured-grid .featured-card {
-  transition:
-    opacity 620ms var(--ease) var(--reveal-delay, 0ms),
-    translate 720ms var(--ease) var(--reveal-delay, 0ms),
-    transform 260ms var(--ease),
-    box-shadow 260ms ease,
-    border-color 260ms ease;
-}
-
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .featured-grid .featured-card:hover {
-    transform: translateY(-4px);
-    border-color: var(--control-line);
-    box-shadow: var(--shadow);
-  }
-}
-
-@supports not (grid-template-rows: subgrid) {
-  .featured-card { display: flex; flex-direction: column; }
-}
-
-.lead-cases h3 {
-  font: 400 clamp(2rem, 3vw, 2.7rem)/1.04 var(--serif);
-}
-
-.case-evidence {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  margin-block: 1.1rem 1.25rem;
-  padding: clamp(0.85rem, 2vw, 1.15rem);
-  border-radius: 4px;
-  background: var(--sage);
-  color: var(--petrol-dark);
-}
-
-.lead-cases .featured-card:nth-child(2) .case-evidence {
-  background: var(--rose);
-  color: var(--clay);
-}
-
-.case-evidence figcaption {
-  margin-bottom: 0.65rem;
-  font-size: 0.88rem;
-  font-weight: 700;
-}
-
-/* Evidência da Funcional: 321 e 116 lado a lado como os dois destaques, cada
-   número com o rótulo logo abaixo; a comparação entre versões de PHP fecha o
-   quadro numa faixa compacta. */
-.case-flow {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem 1.25rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.case-flow li {
-  position: relative;
-  min-width: 0;
-}
-
-/* Marca curta em petróleo no topo de cada item (cresce ao entrar na tela). */
-.case-flow li::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 2.25rem;
-  height: 3px;
-  background: var(--petrol);
-}
-
-.case-evidence[data-in-view="true"] .case-flow li::before {
-  animation: evidence-mark 340ms var(--ease) both;
-  transform-origin: left;
-}
-
-.case-evidence[data-in-view="true"] .case-flow li:nth-child(2)::before { animation-delay: 110ms; }
-.case-evidence[data-in-view="true"] .case-flow li:nth-child(3)::before { animation-delay: 220ms; }
-
-.case-flow-metric {
-  padding-top: 0.7rem;
-  border-top: 1px solid color-mix(in srgb, var(--petrol) 30%, transparent);
-}
-
-.case-flow li::before { top: -2px; }
-
-.case-flow strong {
-  display: block;
-  font: 400 clamp(2.6rem, 5vw, 3.5rem)/0.95 var(--serif);
-}
-
-/* Os números contados (321, 116) ficam do tamanho do destaque, não da legenda. */
-.case-flow strong > [aria-hidden="true"] {
-  display: inline;
-  margin: 0;
-  color: inherit;
-  font: inherit;
-}
-
-.case-flow li > span {
-  display: block;
-  margin-top: 0.4rem;
-  color: var(--ink);
-  font-size: 0.85rem;
-  line-height: 1.3;
-}
-
-/* Faixa do PHP: mesmo peso de bloco que os números, numa linha só. */
-.case-flow-compare {
-  grid-column: 1 / -1;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.2rem 0.8rem;
-  padding: 0.75rem 0.9rem 0.7rem;
-  border-radius: 4px;
-  background: color-mix(in srgb, var(--surface) 62%, transparent);
-}
-
-.case-flow-compare::before { left: 0.9rem; top: 0; }
-
-.case-flow .case-flow-compare strong { font-size: 2.1rem; }
-
-.case-flow-compare span { margin: 0; }
-
-/* Contexto do produto, logo abaixo da legenda do quadro. */
-.case-evidence-context {
-  display: block;
-  margin-top: 0.15rem;
-  color: var(--ink-muted);
-  font-size: 0.8rem;
-  font-weight: 500;
-}
-
-/* Consequência do estudo, destacada abaixo do texto e perto das tags. */
-.case-result {
-  margin: 0.95rem 0 0;
-  padding: 0.7rem 0.9rem 0.75rem;
-  border-left: 3px solid var(--petrol);
-  border-radius: 0 4px 4px 0;
-  background: color-mix(in srgb, var(--sage) 70%, transparent);
-  color: var(--ink);
-  font-size: 0.92rem;
-  line-height: 1.5;
-}
-
-.case-result strong {
-  display: block;
-  margin-bottom: 0.15rem;
-  color: var(--petrol-dark);
-  font-size: 0.7rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.case-cost {
-  display: grid;
-  gap: 0.5rem;
-  margin: 0;
-  color: var(--ink);
-  font-variant-numeric: tabular-nums;
-}
-
-.case-cost div {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: baseline;
-  gap: 0.2rem 0.5rem;
-}
-
-.case-cost dt { font-size: 0.8rem; }
-.case-cost dd { margin: 0; font-weight: 700; }
-
-.case-cost div::after {
-  content: "";
-  grid-column: 1 / -1;
-  height: 4px;
-  border-radius: 2px;
-  background: var(--clay);
-  transform-origin: left;
-}
-
-.case-cost .case-cost-after::after {
-  width: 25%;
-  background: var(--petrol);
-}
-
-.case-evidence[data-in-view="true"] .case-cost div::after {
-  animation: evidence-mark 520ms var(--ease) both;
-}
-
-/* A barra de "Depois" nasce do tamanho de "Antes" e encolhe junto com a contagem. */
-.case-evidence[data-in-view="true"] .case-cost .case-cost-after::after {
-  animation: cost-shrink 950ms cubic-bezier(0.33, 1, 0.68, 1) both;
-}
-
-@keyframes cost-shrink {
-  from { transform: scaleX(4); }
-  to { transform: scaleX(1); }
-}
-
-.case-flow strong, .case-cost dd { font-variant-numeric: tabular-nums; }
-
-@keyframes evidence-mark {
-  from { transform: scaleX(0.12); }
-  to { transform: scaleX(1); }
-}
-
-/* Card do MarIA com verso (comparador Antes/Depois). A virada gira o próprio
-   card em 3D; a perspectiva vem da grade e mira a coluna do MarIA (direita). */
-.lead-cases { perspective: 2200px; }
-
-.case-flip { position: relative; }
-
-/* Par de cases principais, num padrão só: cabeçalho, evidência e texto, nessa
-   ordem e com as mesmas margens. Até 1199px os dois ficam empilhados, com a
-   mesma largura e a altura do conteúdo: em duas colunas mais estreitas o texto
-   do MarIA ficaria com o dobro da altura do da Funcional. */
-.lead-cases {
-  grid-template-columns: minmax(0, 1fr);
-  align-items: start;
-  perspective-origin: 50% 75%;
-}
-
-.lead-cases .featured-card {
-  --card-rows: 1;
-  display: flex;
-  flex-direction: column;
-}
-
-.lead-cases .case-body { max-width: 72ch; }
-
-/* Lado a lado, os dois têm a mesma largura e altura. Na Funcional, os dois
-   destaques (321 e 116) ocupam a altura que no MarIA vai para a capa e o custo,
-   com número e rótulo juntos na base de cada um; o texto dos dois cards
-   termina na base. */
-@media (min-width: 1200px) {
-  .lead-cases {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: stretch;
-    perspective-origin: 75% 50%;
-  }
-
-  /* Faixa de título comum: duas linhas nos dois cards, para as evidências
-     começarem na mesma altura também quando um título cabe em uma linha. */
-  .lead-cases h3 { min-height: 2.08em; }
-
-  /* Funcional em dois níveis: no topo, legenda, contexto e números; embaixo,
-     texto, resultado e tags. A altura que falta para igualar o MarIA se
-     reparte por igual entre o quadro e o bloco de texto, e dentro de cada um
-     entre os grupos, sem formar um vão único. */
-  .lead-cases .case-evidence[data-kind="flow"] { flex: 2 1 auto; }
-
-  .lead-cases .case-evidence[data-kind="flow"] .case-flow {
-    flex: 1 1 auto;
-    grid-template-rows: auto auto;
-    align-content: space-evenly;
-    row-gap: 0.9rem;
-    margin-top: 0.9rem;
-  }
-
-  /* Resultado e tags ficam juntos na base; o respiro do bloco de texto fica
-     entre a descrição e o resultado. */
-  .lead-cases .featured-card:not(.case-flip) .case-body {
-    flex: 1 1 auto;
-    display: flex;
-    flex-direction: column;
-  }
-
-  .lead-cases .featured-card:not(.case-flip) .case-description { margin-bottom: 0.95rem; }
-  .lead-cases .featured-card:not(.case-flip) .case-result { margin-top: auto; }
-
-  .lead-cases .case-evidence[data-kind="flow"] .case-flow-metric strong { font-size: clamp(5rem, 6vw, 6.4rem); line-height: 0.9; }
-  .lead-cases .case-evidence[data-kind="flow"] .case-flow-metric > span { font-size: 0.95rem; }
-
-  /* Com o rastreamento técnico aberto, só o MarIA cresce: a Funcional volta à
-     altura do próprio conteúdo em vez de esticar o quadro. */
-  .lead-cases:has(.agent-trace[open]) > .featured-card:not(.case-flip) { align-self: start; }
-}
-
-/* Capa da frente do MarIA, no espírito dos cartões com recorte: a prévia
-   parada do fluxo "Depois" e duas etiquetas na cor do card, que "mordem" os
-   cantos da capa com curvas côncavas. Nada depende de hover. */
-.case-cover {
-  --cut: 12px;
-  --accent: var(--petrol);
-  position: relative;
-  margin: 1.1rem 0 0;
-  padding: 2.6rem clamp(0.8rem, 2vw, 1.15rem) 2.75rem;
-  border-radius: 6px;
-  background-color: var(--sage);
-  background-image: radial-gradient(color-mix(in srgb, var(--petrol) 24%, transparent) 1px, transparent 1.5px);
-  background-size: 16px 16px;
-  background-position: 8px 8px;
-}
-
-.case-cover .compare-flow {
-  --connector: clamp(0.75rem, 3.4vw, 2rem);
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1fr);
-  margin: 0;
-}
-
-.case-cover .compare-node {
-  min-height: 3.6rem;
-  padding: 0.5rem 0.25rem;
-  font-size: 0.76rem;
-}
-
-.case-cover .compare-broker { box-shadow: inset 0 0 0 1px var(--accent), 0 6px 18px color-mix(in srgb, var(--petrol) 16%, transparent); }
-
-.case-cover-pin,
-.case-cover-label {
-  position: absolute;
-  z-index: 1;
-  background: var(--surface);
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  line-height: 1.2;
-  text-transform: uppercase;
-}
-
-.case-cover-pin::before,
-.case-cover-pin::after,
-.case-cover-label::before,
-.case-cover-label::after {
-  content: "";
-  position: absolute;
-  width: var(--cut);
-  height: var(--cut);
-}
-
-/* Canto superior direito: observação de que é um esquema ilustrativo. */
-.case-cover-pin {
-  top: 0;
-  right: 0;
-  padding: 0.15rem 0.1rem 0.55rem 0.85rem;
-  border-bottom-left-radius: var(--cut);
-  color: var(--ink-muted);
-}
-
-.case-cover-pin::before,
-.case-cover-pin::after {
-  background: radial-gradient(circle at 0 100%, transparent calc(var(--cut) - 0.5px), var(--surface) var(--cut));
-}
-
-.case-cover-pin::before { top: 0; right: 100%; }
-.case-cover-pin::after { top: 100%; right: 0; }
-
-/* Canto inferior esquerdo: o estado mostrado na prévia ("Depois"). */
-.case-cover-label {
-  bottom: 0;
-  left: 0;
-  padding: 0.6rem 0.9rem 0.1rem 0.1rem;
-  border-top-right-radius: var(--cut);
-  color: var(--petrol-dark);
-}
-
-.case-cover-label::before,
-.case-cover-label::after {
-  background: radial-gradient(circle at 100% 0, transparent calc(var(--cut) - 0.5px), var(--surface) var(--cut));
-}
-
-.case-cover-label::before { bottom: 100%; left: 0; }
-.case-cover-label::after { bottom: 0; left: 100%; }
-
-/* Só uma face visível e acessível por vez. */
-.case-flip[data-side="back"] > :not(.case-back) { visibility: hidden; }
-
-.case-back {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  padding: inherit;
-  border-radius: inherit;
-  background: var(--surface);
-  visibility: hidden;
-}
-
-.case-flip[data-side="back"] .case-back { visibility: visible; }
-.case-back:focus { outline: none; }
-
-.case-back-content {
-  display: flex;
-  flex-direction: column;
-}
-
-.case-back-title {
-  margin: 0;
-  color: var(--ink);
-  font: 400 clamp(1.5rem, 2.4vw, 2rem)/1.08 var(--serif);
-}
-
-.case-back .case-compare { margin-block: 1rem 0; }
-
-.case-flip-btn {
-  display: inline-flex;
-  align-items: center;
-  align-self: flex-start;
-  gap: 0.45rem;
-  min-height: 44px;
-  margin-top: 0.9rem;
-  padding: 0 0.9rem;
-  border: 1px solid var(--control-line);
-  border-radius: 4px;
-  background: transparent;
-  color: var(--petrol-dark);
-  font: inherit;
-  font-size: 0.86rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.case-flip-btn:hover { background: var(--sage); }
-
-/* Cabeçalho das duas faces do MarIA: o botão da virada (Ver antes e depois /
-   Voltar) fica no canto superior direito, ao lado do título quando cabe. Sem espaço, wrap-reverse leva o botão para uma linha
-   própria acima do título, alinhada à direita, e o título fica inteiro. */
 .case-head {
   display: flex;
-  flex-wrap: wrap-reverse;
-  /* Em wrap-reverse o eixo cruzado inverte: flex-end alinha ao topo. */
-  align-items: flex-end;
-  gap: 0.6rem 1rem;
-  min-width: 0;
-}
-
-.case-head > :first-child {
-  flex: 1 1 18rem;
-  min-width: 0;
-}
-
-.case-flip-corner {
-  flex: none;
-  align-self: flex-end;
-  margin: 0 0 0 auto;
-  padding-inline: 0.75rem;
-  font-size: 0.8rem;
-}
-
-/* Saída até ficar de lado (90°), troca de face, entrada do outro lado. */
-.case-flip[data-flip="out-back"] { animation: card-flip-out-back 200ms ease-in both; }
-.case-flip[data-flip="in-back"] { animation: card-flip-in-back 260ms cubic-bezier(0.22, 1, 0.36, 1) both; }
-.case-flip[data-flip="out-front"] { animation: card-flip-out-front 200ms ease-in both; }
-.case-flip[data-flip="in-front"] { animation: card-flip-in-front 260ms cubic-bezier(0.22, 1, 0.36, 1) both; }
-
-@keyframes card-flip-out-back { from { rotate: y 0deg; } to { rotate: y 90deg; } }
-@keyframes card-flip-in-back { from { rotate: y -90deg; } to { rotate: y 0deg; } }
-@keyframes card-flip-out-front { from { rotate: y 0deg; } to { rotate: y -90deg; } }
-@keyframes card-flip-in-front { from { rotate: y 90deg; } to { rotate: y 0deg; } }
-
-.case-description {
-  color: var(--ink-muted);
-  font-size: 0.94rem;
-}
-
-.featured-stack {
-  display: flex;
   flex-wrap: wrap;
-  gap: 0.35rem;
-  margin: 0.9rem 0 0;
-  padding: 0;
-  list-style: none;
+  gap: 0.5rem 2rem;
+  align-items: baseline;
+  justify-content: space-between;
+  border-top: 1px solid var(--ink);
+  padding-top: 1.2rem;
+  margin-bottom: 1.8rem;
 }
 
-.projects-subtitle {
-  margin-top: clamp(2rem, 5vw, 3.8rem);
-  margin-bottom: 1rem;
-  color: var(--petrol-dark);
-  font-weight: 700;
+.case-head p {
+  color: var(--muted);
 }
 
-.other-cases h4 {
-  font: 400 clamp(1.55rem, 2.3vw, 1.95rem)/1.08 var(--serif);
-}
-
-/* Diagramas dos casos secundários: mesmo peso visual das evidências
-   dos cases principais, sem números. */
-.case-diagram {
-  --accent: var(--petrol);
-  container-type: inline-size;
-  display: flex;
-  flex-direction: column;
-  margin-block: 1rem 1.15rem;
-  padding: clamp(0.85rem, 2vw, 1.15rem);
-  border-radius: 4px;
-  background: var(--sage);
-  color: var(--petrol-dark);
-}
-
-.case-diagram[data-kind="evals"] {
-  --accent: var(--clay);
-  background: var(--rose);
-  color: var(--clay);
-}
-
-.case-diagram figcaption {
-  margin-bottom: 0.75rem;
-  font-size: 0.88rem;
-  font-weight: 700;
-}
-
-.diagram-steps {
-  --connector: 1.5rem;
-  position: relative;
-  flex: 1;
+.case-story {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--connector);
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.8rem clamp(1.5rem, 3.5vw, 3.2rem);
+  margin-top: 2.2rem;
 }
 
-.diagram-step {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  align-content: start;
-  justify-items: start;
-  gap: 0.4rem;
-  min-width: 0;
-  padding: 0.65rem;
-  border: 1px solid var(--accent);
-  border-radius: 4px;
-  background: var(--surface);
+.case-story dt {
+  font-weight: 600;
+}
+
+.case-story dd {
+  color: var(--muted);
+  margin-top: 0.35rem;
+  font-size: 1rem;
+}
+
+.case-story .is-result dd {
   color: var(--ink);
-  font-size: 0.8rem;
-  font-weight: 600;
-  line-height: 1.3;
-  overflow-wrap: normal;
 }
 
-/* A última etapa (resultado) tem borda mais forte. */
-.diagram-step:last-child { box-shadow: inset 0 0 0 1px var(--accent); }
-
-/* Conector com seta entre etapas. */
-.diagram-step + .diagram-step::before,
-.diagram-step + .diagram-step::after {
-  content: "";
-  position: absolute;
+.case-stack {
+  color: var(--muted);
+  font-size: 0.94rem;
+  margin-top: 1.6rem;
+  max-width: none;
 }
 
-.diagram-step + .diagram-step::before {
-  top: 1.35rem;
-  right: calc(100% + 5px);
-  width: calc(var(--connector) - 8px);
-  height: 2px;
-  background: var(--accent);
-  transform-origin: left;
-}
-
-.diagram-step + .diagram-step::after {
-  top: calc(1.35rem - 4px);
-  right: calc(100% + 1px);
-  border-block: 5px solid transparent;
-  border-left: 6px solid var(--accent);
-}
-
-.diagram-glyph {
-  width: 24px;
-  height: 24px;
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.diagram-tools {
-  padding: 0.12rem 0.4rem;
-  border: 1px dashed var(--accent);
-  border-radius: 3px;
-  color: var(--petrol-dark);
-  font-size: 0.72rem;
+.case-stack b {
+  color: var(--ink);
   font-weight: 600;
 }
 
-.case-diagram[data-in-view="true"] .diagram-step {
-  animation: diagram-step 320ms var(--ease) both;
+.flow-figures {
+  display: grid;
+  grid-template-columns: 1.9fr 1fr;
+  gap: clamp(2rem, 5vw, 4.5rem);
 }
 
-.case-diagram[data-in-view="true"] .diagram-step:nth-child(2) { animation-delay: 90ms; }
-.case-diagram[data-in-view="true"] .diagram-step:nth-child(3) { animation-delay: 180ms; }
-
-.case-diagram[data-in-view="true"] .diagram-step + .diagram-step::before {
-  animation: evidence-mark 360ms var(--ease) both;
-  animation-delay: inherit;
+.figure-number {
+  display: flex;
+  font-weight: 600;
+  line-height: 1.1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.7rem;
 }
 
-/* Um "pacote" percorre o fluxo uma vez; só aparece nos conectores, entre as etapas. */
-.diagram-steps::after {
-  content: "";
-  position: absolute;
-  z-index: 0;
-  top: calc(1.35rem - 3px);
-  left: 0;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--accent);
-  opacity: 0;
-  pointer-events: none;
+.figure-number b {
+  font-size: clamp(3.4rem, 8vw, 6.6rem);
+  font-stretch: 112%;
+  font-weight: 600;
+  letter-spacing: -0.05em;
+  line-height: 0.9;
 }
 
-.case-diagram[data-in-view="true"] .diagram-steps::after {
-  animation: diagram-packet 1.7s cubic-bezier(0.45, 0, 0.55, 1) 650ms both;
+.flow-figures .points-slot {
+  position: relative;
+  margin-top: 1.3rem;
 }
 
-.case-diagram[data-in-view="true"] .diagram-step:last-child {
-  animation: diagram-step 320ms var(--ease) 180ms both, diagram-arrive 520ms ease 2.25s;
+.figure-caption {
+  color: var(--muted);
+  font-size: 0.94rem;
+  margin-top: 0.7rem;
 }
 
-@keyframes diagram-packet {
-  from { left: 0; opacity: 0; }
-  8% { opacity: 1; }
-  92% { opacity: 1; }
-  to { left: calc(100% - 8px); opacity: 0; }
+.case-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(2rem, 5vw, 4.5rem);
 }
 
-@keyframes diagram-packet-down {
-  from { top: 0; opacity: 0; }
-  8% { opacity: 1; }
-  92% { opacity: 1; }
-  to { top: calc(100% - 8px); opacity: 0; }
+.case-pair .case-head {
+  margin-bottom: 1.2rem;
 }
 
-@keyframes diagram-arrive {
-  40% { box-shadow: inset 0 0 0 1px var(--accent), 0 0 0 4px color-mix(in srgb, var(--accent) 32%, transparent); }
+.case-text {
+  color: var(--muted);
+  margin-top: 1.4rem;
+  font-size: 1rem;
 }
 
-@keyframes diagram-step {
-  from { opacity: 0.55; transform: translateY(4px); }
-  to { opacity: 1; transform: none; }
+.case-numbers {
+  display: flex;
+  gap: 2.4rem;
+  flex-wrap: wrap;
 }
 
-/* Em espaço estreito o fluxo fica vertical, com a seta para baixo. */
-@container (max-width: 400px) {
-  .diagram-steps {
-    --connector: 1.1rem;
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .diagram-step {
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: center;
-  }
-
-  .diagram-tools { grid-column: 2; justify-self: start; }
-
-  .diagram-step + .diagram-step::before {
-    top: auto;
-    right: auto;
-    left: calc(0.65rem + 11px);
-    bottom: calc(100% + 5px);
-    width: 2px;
-    height: calc(var(--connector) - 7px);
-    transform-origin: top;
-  }
-
-  .diagram-step + .diagram-step::after {
-    top: auto;
-    right: auto;
-    left: calc(0.65rem + 7px);
-    bottom: calc(100% + 1px);
-    border-inline: 5px solid transparent;
-    border-block: 6px solid transparent;
-    border-block-end: 0;
-    border-top-color: var(--accent);
-  }
-
-  .case-diagram[data-in-view="true"] .diagram-step + .diagram-step::before {
-    animation-name: diagram-drop;
-  }
-
-  .diagram-steps::after {
-    top: 0;
-    left: calc(0.65rem + 8px);
-  }
-
-  .case-diagram[data-in-view="true"] .diagram-steps::after {
-    animation-name: diagram-packet-down;
-  }
+.case-numbers b {
+  display: block;
+  font-size: clamp(2.4rem, 4.4vw, 3.5rem);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  font-stretch: 112%;
 }
 
-@keyframes diagram-drop {
-  from { transform: scaleY(0.12); }
-  to { transform: scaleY(1); }
+.case-numbers span {
+  color: var(--muted);
+  font-size: 0.98rem;
 }
 
-.projects-github {
-  display: inline-flex;
+.mini-flow li {
+  display: grid;
+  grid-template-columns: 30px 1fr;
   align-items: center;
-  gap: 0.5rem;
-  min-height: 44px;
-  margin-top: clamp(1.6rem, 4vw, 2.6rem);
-  color: var(--petrol);
-  font-size: 0.92rem;
-  font-weight: 700;
+  min-height: 46px;
+  position: relative;
+  font-weight: 600;
 }
 
-.projects-github:hover { color: var(--petrol-dark); }
+.mini-flow li::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--tone);
+  z-index: 1;
+}
 
-/* Celular: os cards ocupam a largura da tela, como folhas empilhadas, e o
-   texto ganha a largura que antes ia para margem e borda. */
-@media (max-width: 700px) {
-  /* A virada em perspectiva não pode abrir rolagem lateral. */
-  .projects { overflow-x: clip; }
+.mini-flow li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 50%;
+  height: 100%;
+  width: 2px;
+  background: var(--line);
+}
 
-  .featured-grid {
+.mini-flow small {
+  font-weight: 400;
+  font-size: 0.94rem;
+  color: var(--muted);
+  display: block;
+}
+
+.github-link {
+  margin-top: 3rem;
+}
+
+@media (max-width: 899px) {
+  .flow-figures,
+  .case-pair {
     grid-template-columns: minmax(0, 1fr);
-    gap: 0.85rem;
-    margin-inline: calc(-1 * var(--gutter));
   }
 
-  .featured-card {
-    padding: 1.35rem var(--gutter) 1.5rem;
-    border-inline: 0;
-    border-radius: 0;
+  .case-story {
+    grid-template-columns: 1fr;
+    gap: 1.3rem;
   }
 
-  .lead-cases { perspective-origin: 50% 75%; }
-
-  .lead-cases h3 { font-size: clamp(1.9rem, 8.6vw, 2.35rem); }
-
-  .case-flow strong { font-size: clamp(2.4rem, 11vw, 3rem); }
-  .case-flow li > span { font-size: 0.82rem; }
-
-  .projects-subtitle { margin-top: 2.25rem; }
+  .case-pair {
+    gap: 4rem;
+  }
 }
 
-@media (max-width: 380px) {
-  .case-flow li { overflow-wrap: normal; }
-  .case-flow li > span { overflow-wrap: anywhere; }
+.mini-flow {
+  margin-top: 1.2rem;
+}
+
+.case-text.is-first {
+  margin-top: 0;
+}
+
+.case-text.is-conclusion {
+  color: var(--ink);
+  font-weight: 600;
 }

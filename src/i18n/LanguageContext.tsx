@@ -1,14 +1,19 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { circularReveal, type RevealOrigin } from "../hooks/circularReveal";
+import { holdReadingPosition } from "../hooks/readingPosition";
 import { translations, type Lang, type Translations } from "./translations";
 
 const STORAGE_KEY = "portfolio-lang";
+const REVEAL_MS = 760;
 
 type LanguageContextValue = {
   lang: Lang;
-  /** Troca o idioma; com `origin`, o conteúdo traduzido se revela em círculo a partir dali. */
-  setLang: (lang: Lang, origin?: RevealOrigin) => void;
+  /**
+   * Troca o idioma sem perder o trecho que está sendo lido. Com `origin`, o conteúdo traduzido
+   * se revela em círculo a partir dali. `afterUpdate` roda logo depois de a página mudar.
+   */
+  setLang: (lang: Lang, origin?: RevealOrigin, afterUpdate?: () => void) => void;
   t: Translations;
 };
 
@@ -43,7 +48,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     applyDocumentLang(lang);
   }, [lang]);
 
-  function setLang(next: Lang, origin?: RevealOrigin) {
+  function setLang(next: Lang, origin?: RevealOrigin, afterUpdate?: () => void) {
     // Já é (ou já vai ser) o idioma pedido: não reanima.
     if (next === targetRef.current) return;
     targetRef.current = next;
@@ -56,9 +61,12 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     // Aplica sempre a escolha mais recente, mesmo vindo de uma transição já pulada.
     circularReveal(() => {
       const latest = targetRef.current;
+      const returnToReading = holdReadingPosition();
       flushSync(() => setLangState(latest));
       applyDocumentLang(latest);
-    }, origin, { variant: "lang" });
+      afterUpdate?.();
+      returnToReading();
+    }, origin, REVEAL_MS);
   }
 
   const value = useMemo<LanguageContextValue>(
